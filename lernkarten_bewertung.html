@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernkarten — Bewertung nach HGB</title>
+<style>
+:root{
+  --ink:#18181B;--ink2:#52525B;--ink3:#A1A1AA;
+  --paper:#FFFFFF;--paper2:#F4F4F5;--paper3:#FAFAFA;
+  --border:#E4E4E7;--border2:#D4D4D8;
+  --c1:#7C3AED;--c1l:#F5F3FF;--c1m:#DDD6FE;
+  --c2:#0369A1;--c2l:#F0F9FF;--c2m:#BAE6FD;
+  --c3:#065F46;--c3l:#ECFDF5;--c3m:#A7F3D0;
+  --c4:#B45309;--c4l:#FFFBEB;--c4m:#FDE68A;
+  --c5:#BE123C;--c5l:#FFF1F2;--c5m:#FECDD3;
+  --radius:14px;--rsm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--paper3);color:var(--ink);min-height:100vh;}
+
+/* LANDING */
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;}
+.land-logo{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:1.75rem;}
+.land-title{font-size:clamp(24px,5vw,40px);font-weight:700;letter-spacing:-.03em;text-align:center;margin-bottom:.5rem;}
+.land-title span{color:var(--c1);}
+.land-sub{font-size:14px;color:var(--ink2);text-align:center;margin-bottom:2.5rem;max-width:440px;}
+.unit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.85rem;width:100%;max-width:760px;}
+.ucard{background:var(--paper);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.35rem;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;text-align:left;position:relative;}
+.ucard:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(0,0,0,.1);}
+.ucard-icon{font-size:22px;margin-bottom:.65rem;}
+.ucard-title{font-size:14px;font-weight:700;margin-bottom:.3rem;}
+.ucard-count{font-size:11px;color:var(--ink3);font-weight:600;}
+.u1{border-top:3px solid var(--c1);} .u1 .ucard-title{color:var(--c1);}
+.u2{border-top:3px solid var(--c2);} .u2 .ucard-title{color:var(--c2);}
+.u3{border-top:3px solid var(--c3);} .u3 .ucard-title{color:var(--c3);}
+.u4{border-top:3px solid var(--c4);} .u4 .ucard-title{color:var(--c4);}
+.u5{border-top:3px solid var(--c5);} .u5 .ucard-title{color:var(--c5);}
+.u1:hover{border-color:var(--c1);}
+.u2:hover{border-color:var(--c2);}
+.u3:hover{border-color:var(--c3);}
+.u4:hover{border-color:var(--c4);}
+.u5:hover{border-color:var(--c5);}
+
+/* APP */
+#app{display:none;min-height:100vh;flex-direction:column;}
+.topbar{background:var(--paper);border-bottom:1px solid var(--border);padding:0 1.5rem;position:sticky;top:0;z-index:100;display:flex;align-items:center;height:52px;gap:1rem;}
+.tb-back{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);cursor:pointer;border:none;background:none;transition:color .15s;}
+.tb-back:hover{color:var(--ink);}
+.tb-sep{width:1px;height:20px;background:var(--border);}
+.tb-title{font-size:13px;font-weight:700;}
+.tb-prog{font-size:12px;color:var(--ink3);margin-left:auto;}
+
+/* PROGRESS BAR */
+.prog-bar{height:4px;background:var(--paper2);}
+.prog-fill{height:100%;transition:width .35s;}
+
+/* CARD AREA */
+.card-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem 1rem;}
+
+/* FLIP CARD */
+.flip-wrap{width:100%;max-width:600px;perspective:1200px;cursor:pointer;margin-bottom:1.5rem;}
+.flip-inner{position:relative;width:100%;transition:transform .55s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d;}
+.flip-inner.flipped{transform:rotateY(180deg);}
+.flip-face{backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);border-radius:var(--radius);border:1px solid var(--border);box-shadow:0 4px 20px rgba(0,0,0,.08);padding:2rem;min-height:260px;display:flex;flex-direction:column;}
+.flip-back{transform:rotateY(180deg);}
+.card-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1rem;}
+.card-question{font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1.4;flex:1;display:flex;align-items:center;}
+.card-hint{font-size:11px;color:var(--ink3);margin-top:1rem;text-align:center;}
+.card-answer{font-size:15px;line-height:1.65;flex:1;}
+.card-answer strong{display:block;font-size:17px;margin-bottom:.5rem;letter-spacing:-.01em;}
+.card-answer .formula{background:var(--paper2);border-radius:var(--rsm);padding:.5rem .75rem;font-family:'SF Mono','Fira Code',monospace;font-size:12px;margin:.5rem 0;border-left:3px solid currentColor;}
+.card-answer ul{padding-left:1.1rem;font-size:13px;line-height:1.9;}
+.card-answer .badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;margin-bottom:.5rem;}
+.b-pflicht{background:#FEF2F2;color:#B91C1C;}
+.b-wahlrecht{background:#FFFBEB;color:#B45309;}
+.b-verbot{background:#FFF1F2;color:#BE123C;}
+.b-merke{background:#F5F3FF;color:#7C3AED;}
+
+/* CONTROLS */
+.controls{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;max-width:600px;}
+.ctrl-btn{padding:10px 24px;font-size:13px;font-weight:700;border:1.5px solid var(--border2);border-radius:var(--rsm);cursor:pointer;background:var(--paper);color:var(--ink);transition:all .15s;display:flex;align-items:center;gap:6px;}
+.ctrl-btn:hover{background:var(--paper2);}
+.ctrl-btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.ctrl-btn.primary:hover{opacity:.85;}
+.ctrl-btn:disabled{opacity:.35;cursor:default;}
+.flip-hint{font-size:12px;color:var(--ink3);text-align:center;margin-bottom:.75rem;}
+
+/* DONE SCREEN */
+.done-screen{text-align:center;padding:2rem;}
+.done-emoji{font-size:52px;margin-bottom:1rem;}
+.done-title{font-size:24px;font-weight:700;letter-spacing:-.03em;margin-bottom:.4rem;}
+.done-sub{font-size:14px;color:var(--ink2);margin-bottom:2rem;}
+.done-stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:2rem;}
+.done-stat{background:var(--paper);border:1px solid var(--border);border-radius:var(--rsm);padding:.85rem 1.25rem;text-align:center;}
+.done-stat-val{font-size:28px;font-weight:800;}
+.done-stat-lbl{font-size:11px;color:var(--ink2);margin-top:2px;}
+.done-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+
+/* CATEGORY PILL */
+.cat-pill{font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;display:inline-block;margin-bottom:.65rem;}
+
+/* KEYBOARD HINT */
+.kb-hint{font-size:11px;color:var(--ink3);text-align:center;margin-top:.75rem;}
+</style>
+</head>
+<body>
+<div style="position:fixed;top:12px;left:12px;z-index:9999;">
+  <a href="index.html" style="display:inline-flex;align-items:center;gap:6px;background:rgba(15,23,42,.85);backdrop-filter:blur(8px);color:#E2E8F0;font-size:12px;font-weight:600;text-decoration:none;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.12);letter-spacing:.04em;transition:all .15s;" onmouseover="this.style.background='rgba(109,40,217,.9)'" onmouseout="this.style.background='rgba(15,23,42,.85)'">← Startseite</a>
+</div>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="land-logo">BPE 12.2 · Abitur­vorbereitung BWL</div>
+  <h1 class="land-title">Lernkarten — <span>Bewertung nach HGB</span></h1>
+  <p class="land-sub">Wähle eine Einheit. Karte aufdecken, lernen, weiter. Leertaste zum Umdrehen.</p>
+  <div class="unit-grid">
+    <button class="ucard u1" onclick="startUnit(0)">
+      <div class="ucard-icon">⚖️</div>
+      <div class="ucard-title">Bewertungsprinzipien</div>
+      <div class="ucard-count">15 Karten</div>
+    </button>
+    <button class="ucard u2" onclick="startUnit(1)">
+      <div class="ucard-icon">🔧</div>
+      <div class="ucard-title">Bewegliches Anlagevermögen</div>
+      <div class="ucard-count">16 Karten</div>
+    </button>
+    <button class="ucard u3" onclick="startUnit(2)">
+      <div class="ucard-icon">📈</div>
+      <div class="ucard-title">Finanzanlagen</div>
+      <div class="ucard-count">13 Karten</div>
+    </button>
+    <button class="ucard u4" onclick="startUnit(3)">
+      <div class="ucard-icon">🏭</div>
+      <div class="ucard-title">Fertige & unfertige Erzeugnisse</div>
+      <div class="ucard-count">13 Karten</div>
+    </button>
+    <button class="ucard u5" onclick="startUnit(4)">
+      <div class="ucard-icon">💱</div>
+      <div class="ucard-title">Fremdwährungsverbindlichkeiten</div>
+      <div class="ucard-count">14 Karten</div>
+    </button>
+    <button class="ucard u1" onclick="startUnit(5)">
+      <div class="ucard-icon">🎯</div>
+      <div class="ucard-title">Alle Karten gemischt</div>
+      <div class="ucard-count">71 Karten</div>
+    </button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <button class="tb-back" onclick="goHome()">← Startseite</button>
+    <div class="tb-sep"></div>
+    <span class="tb-title" id="tb-title"></span>
+    <span class="tb-prog" id="tb-prog"></span>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="card-area" id="card-area"></div>
+</div>
+
+<script>
+const UNITS=[
+  {name:'Bewertungsprinzipien',color:'var(--c1)',bg:'var(--c1l)',cards:[]},
+  {name:'Bewegliches Anlagevermögen',color:'var(--c2)',bg:'var(--c2l)',cards:[]},
+  {name:'Finanzanlagen',color:'var(--c3)',bg:'var(--c3l)',cards:[]},
+  {name:'Fertige & unfertige Erzeugnisse',color:'var(--c4)',bg:'var(--c4l)',cards:[]},
+  {name:'Fremdwährungsverbindlichkeiten',color:'var(--c5)',bg:'var(--c5l)',cards:[]},
+];
+
+/* ═══════════════════════════════════════
+   KARTEN DATEN
+═══════════════════════════════════════ */
+
+// EINHEIT 1 — BEWERTUNGSPRINZIPIEN
+UNITS[0].cards=[
+{q:'Was ist das übergeordnete Bewertungsprinzip im HGB?',a:`<strong>Vorsichtsprinzip (§ 252 (1) Ziff. 4 HGB)</strong>Es ist vorsichtig zu bewerten — dient dem Gläubigerschutz.<ul><li>Aktivseite: Vermögen eher <em>niedrig</em> bewerten</li><li>Passivseite: Schulden eher <em>hoch</em> bewerten</li><li>Verbot des Ausweises nicht realisierter Gewinne</li></ul>`},
+{q:'Was besagt das Realisationsprinzip?',a:`<strong>§ 252 (1) Ziff. 4 HGB</strong><span class="badge b-verbot">Verbot nicht realisierter Gewinne</span>Gewinne dürfen erst im Jahresabschluss ausgewiesen werden, wenn sie durch einen Umsatzakt tatsächlich realisiert wurden.<br><br>Nicht realisierte Kursgewinne, Wertsteigerungen oder schwebende Geschäfte → dürfen NICHT ausgewiesen werden.`},
+{q:'Was besagt das Imparitätsprinzip?',a:`<strong>§ 252 (1) Ziff. 4 HGB</strong><span class="badge b-pflicht">Pflicht zum Ausweis drohender Verluste</span>Ungleichbehandlung von Gewinnen und Verlusten:<ul><li>Drohende Verluste → müssen ausgewiesen werden</li><li>Nicht realisierte Gewinne → dürfen NICHT ausgewiesen werden</li></ul>Beispiel: Drohverlust aus schwebenden Geschäften muss als Rückstellung angesetzt werden.`},
+{q:'Was ist das Prinzip der periodengerechten Erfolgsermittlung?',a:`<strong>§ 252 (1) Ziff. 5 HGB</strong>Aufwendungen und Erträge sind dem Geschäftsjahr zuzuordnen, in dem sie wirtschaftlich entstanden sind — unabhängig vom Zahlungszeitpunkt.<div class="formula">Beispiel: Mietervorauszahlung im Dezember für nächstes Jahr → gehört ins nächste Jahr (Rechnungsabgrenzungsposten)</div>`},
+{q:'Was ist das Prinzip der Bewertungsstetigkeit?',a:`<strong>§ 252 (1) Ziff. 6 HGB</strong><span class="badge b-verbot">Methodenwechsel verboten!</span>Die einmal gewählte Bewertungsmethode muss beibehalten werden.<br><br>→ Vergleichbarkeit mehrerer Jahresabschlüsse<br>→ Kein Wechsel z.B. von degressiver zu linearer AfA, nur um den Gewinn zu beeinflussen`},
+{q:'Was ist der Unterschied zwischen dem gemilderten und dem strengen Niederstwertprinzip?',a:`<strong>Gemildertes NWP (Anlagevermögen)</strong><ul><li>Vorübergehende Wertminderung → Wahlrecht</li><li>Dauernde Wertminderung → Pflicht</li></ul><strong>Strenges NWP (Umlaufvermögen)</strong><ul><li>Jede Wertminderung → Pflicht (kein Wahlrecht)</li></ul><div class="formula">AV → gemildert | UV → streng</div>`},
+{q:'Für welche Bilanzpositionen gilt das strenge Niederstwertprinzip?',a:`<strong>§ 253 (4) HGB — Umlaufvermögen</strong>Das strenge NWP gilt für alle Positionen des Umlaufvermögens:<ul><li>Vorräte (Roh-, Hilfs-, Betriebsstoffe)</li><li>Fertige und unfertige Erzeugnisse</li><li>Wertpapiere des Umlaufvermögens</li><li>Forderungen</li></ul>Bei jeder Wertminderung (dauerhaft oder vorübergehend) muss abgeschrieben werden.`},
+{q:'Was ist das Höchstwertprinzip und wo gilt es?',a:`<strong>Passivseite — Schulden eher hoch bewerten</strong><span class="badge b-pflicht">Von zwei Werten: den höheren ansetzen</span>Gilt für Verbindlichkeiten (§ 253 (1) S. 2 HGB):<ul><li>Fremdwährungsverbindlichkeiten (Restlaufzeit &gt; 1 Jahr)</li><li>Darlehensverbindlichkeiten</li><li>Rückstellungen</li></ul>Verbindlichkeiten → Erfüllungsbetrag ansetzen`},
+{q:'Welche §§ sind bei Bewertungsfragen besonders wichtig?',a:`<div class="formula">§ 252 (1) Ziff. 4 → Realisations- & Imparitätsprinzip</div><div class="formula">§ 252 (1) Ziff. 5 → Periodengerechte Erfolgsermittlung</div><div class="formula">§ 252 (1) Ziff. 6 → Bewertungsstetigkeit</div><div class="formula">§ 253 (1) → Zugang max. zu AHK; Verbindlichkeiten: Erfüllungsbetrag</div><div class="formula">§ 253 (3) → Planmäßige + außerplanm. Abschr. AV</div><div class="formula">§ 253 (4) → Außerplanm. Abschr. UV (strenges NWP)</div><div class="formula">§ 253 (5) → Wertaufholungsgebot</div>`},
+{q:'Eyelook AG: Vorräte (AHK 12.000 €) sollen wegen gestiegener Preise mit 18.000 € angesetzt werden. Erlaubt?',a:`<strong>VERBOTEN — § 253 HGB</strong><span class="badge b-verbot">Verstoß gegen Anschaffungswertprinzip</span>Vermögensgegenstände sind höchstens mit den Anschaffungskosten anzusetzen (§ 253 (1) HGB).<br><br>18.000 € &gt; 12.000 € (AHK) → verboten.<br>Außerdem: Verbot des Ausweises nicht realisierter Gewinne (Realisationsprinzip).`},
+{q:'Eyelook AG: Wechsel von degressiver zu linearer AfA wegen niedrigem JÜ. Erlaubt?',a:`<strong>VERBOTEN — § 252 (1) Ziff. 6 HGB</strong><span class="badge b-verbot">Verstoß gegen Bewertungsstetigkeit</span>Die einmal gewählte Abschreibungsmethode muss beibehalten werden. Ein Methodenwechsel zur Gewinnbeeinflussung ist verboten.<br><br>→ Vergleichbarkeit mehrerer Jahresabschlüsse wäre nicht mehr gegeben.`},
+{q:'Was sind stille Rücklagen (stille Reserven)?',a:`<strong>Verdeckte Gewinne durch Bewertungsspielräume</strong>Stille Rücklagen entstehen durch:<ul><li>Unterbewertung der Aktiva (z.B. Abschreibung über tatsächlichen Wertverlust)</li><li>Überbewertung der Passiva (z.B. zu hohe Rückstellungen)</li></ul>→ Ein Teil der erzielten Gewinne wird nicht in der Bilanz ausgewiesen.<div class="formula">Stille Rücklagen = tatsächlicher Wert − Buchwert</div>`},
+{q:'Was sind Bewertungswahlrechte? Nenne drei Beispiele.',a:`<strong>Gesetzlich zulässige Gestaltungsspielräume</strong>Bewertungswahlrechte bestehen bei:<ul><li>Finanzanlagen bei <em>vorübergehender</em> Wertminderung (außerplanm. Abschr.)</li><li>Herstellungskosten: Einbeziehung von VerwGK (Ober- vs. Untergrenze)</li><li>Disagio: Sofortabschreibung oder aktivieren + planmäßig abschreiben</li></ul>Je nach Bilanzzielsetzung: Gewinnmaximierung ↔ Gewinnminimierung`},
+{q:'Wie wirkt sich ein höherer Bilanzansatz auf den Gewinn aus?',a:`<strong>Höherer Vermögensansatz → höherer Gewinn</strong><div class="formula">Höherer Bestandswert (z.B. Erzeugnisse mit Obergrenze) → weniger Aufwand → JÜ steigt</div><div class="formula">Niedrigerer Bestandswert (Untergrenze) → mehr Aufwand → JÜ sinkt</div>Bei Gewinnmaximierung: Vermögensansatz hoch halten → Wertobergrenze<br>Bei Gewinnminimierung: Vermögensansatz gering halten → Wertuntergrenze<br><span class="badge b-merke">Stille Rücklagen entstehen bei Gewinnminimierung</span>`},
+{q:'Was sind die Grenzen der Aussagefähigkeit des Jahresabschlusses nach HGB?',a:`<strong>5 wesentliche Grenzen</strong><ul><li>Unvollständige Daten (qualitative Faktoren fehlen)</li><li>Veraltetes Zahlenmaterial (bis zu 1 Jahr alt)</li><li>Stichtagsbezogene Daten (nur Momentaufnahme)</li><li>Bewertungsabhängigkeit (Wahlrechte verzerren)</li><li>Fehlende Angaben über Eigentumsverhältnisse (Leasing, Factoring)</li></ul>`},
+];
+
+// EINHEIT 2 — BEWEGLICHES ANLAGEVERMÖGEN
+UNITS[1].cards=[
+{q:'Wie werden Anschaffungskosten berechnet?',a:`<strong>§ 255 (1) HGB</strong><div class="formula">Anschaffungspreis<br>+ Anschaffungsnebenkosten<br>− Anschaffungspreisminderungen (Rabatt, Skonto)<br>= Anschaffungskosten</div><span class="badge b-verbot">USt ist KEINE AHK!</span>Nebenkosten: Montage, Transport, Zulassung, Zölle — alle Kosten zur Herstellung der Betriebsbereitschaft.`},
+{q:'Was sind KEINE Anschaffungskosten?',a:`<strong>Nicht zu den AHK gehören:</strong><ul><li>Umsatzsteuer (durchlaufender Posten)</li><li>Finanzierungskosten (z.B. Kreditzinsen)</li><li>Versicherungsprämien für die laufende Nutzung</li><li>Kfz-Steuer</li><li>laufende Betriebskosten</li></ul><div class="formula">Merke: Nur Kosten, die einmalig mit der Anschaffung anfallen und dem Gut einzeln zuordenbar sind!</div>`},
+{q:'Wann beginnt die Abschreibung beim beweglichen Anlagevermögen?',a:`<strong>Mit der Betriebsbereitschaft — monatsanteilig!</strong><div class="formula">Abschr. Jahr 1 = AHK / ND × Monate ab betriebsbereit / 12</div>Beispiel: Betriebsbereit ab Juli (Monat 7) → 6 Monate (Jul–Dez)<div class="formula">Abschr. = AHK/ND × 6/12</div><span class="badge b-merke">Nicht das Kaufdatum zählt, sondern die Betriebsbereitschaft!</span>`},
+{q:'Was ist planmäßige Abschreibung und warum ist sie Pflicht?',a:`<strong>§ 253 (3) HGB — Kein Wahlrecht!</strong><span class="badge b-pflicht">Pflicht zur planmäßigen Abschreibung</span>Bewegliches AV unterliegt der zeitlichen Abnutzung → der Werteverzehr muss erfasst werden.<div class="formula">Abschreibung p.a. = AHK / betriebsgewöhnliche Nutzungsdauer</div>Auswirkung:<ul><li>GuV: Aufwand → Ergebnisverschlechterung</li><li>Bilanz: Vermögensausweis sinkt</li></ul>`},
+{q:'Wann muss außerplanmäßig abgeschrieben werden?',a:`<strong>§ 253 (3) S. 3 HGB</strong><span class="badge b-pflicht">Bei dauernder Wertminderung: Pflicht!</span><span class="badge b-verbot">Bei vorübergehender: Verboten!</span>Eine außerplanmäßige Abschreibung ist erforderlich, wenn:<ul><li>Die Wertminderung voraussichtlich dauerhaft ist</li><li>Der Zeitwert am Bilanzstichtag unter dem Buchwert liegt</li></ul>Beispiel: erheblicher Sachschaden durch Klimaanlagenausfall`},
+{q:'Was ist das Wertaufholungsgebot?',a:`<strong>§ 253 (5) HGB — Kein Wahlrecht!</strong><span class="badge b-pflicht">Pflicht zur Zuschreibung!</span>Wenn die Gründe für einen niedrigeren Wertansatz nicht mehr bestehen, muss zugeschrieben werden.<div class="formula">Zuschreibung = max. bis zu den fortgeführten AHK!</div>Fortgeführte AHK = Wert, der ohne die außerplanmäßige Abschreibung vorliegen würde.<br><br>Auswirkung: Ertrag → Ergebniserhöhung`},
+{q:'Was sind fortgeführte Anschaffungskosten?',a:`<strong>Hypothetischer Buchwert ohne außerplanmäßige Abschreibung</strong><div class="formula">Fortgeführte AHK = AHK − alle planmäßigen Abschr. bis heute</div>Sie bilden die <strong>Obergrenze</strong> für eine Zuschreibung.<br><br>Beispiel: AHK 50.000 €, nach 3 Jahren planm. Abschr. von je 10.000 € → fortgeführte AHK = 20.000 €<br>Zuschreibung darf max. auf 20.000 € erfolgen, auch wenn der Marktwert höher ist.`},
+{q:'Wie berechnet man AHK, wenn der Kaufpreis brutto angegeben ist?',a:`<strong>Schritt-für-Schritt-Berechnung</strong><div class="formula">1. Kaufpreis brutto ÷ (1 + USt-Satz) = Kaufpreis netto</div><div class="formula">2. Kaufpreis netto − Skonto (% × Kaufpreis netto) = Zwischensumme</div><div class="formula">3. + Anschaffungsnebenkosten (netto!) = Anschaffungskosten</div>Beispiel: 60.714,29 € brutto, 19% USt, 2% Skonto:<br>60.714,29 ÷ 1,19 = 51.020,41 − 1.020,41 = 50.000 €`},
+{q:'Terminalserver: AHK 50.000 €, ND 5 Jahre, betriebsbereit Juli Jahr 1. Wie hoch ist der Bilanzansatz am 31.12. Jahr 1?',a:`<strong>Lösung:</strong><div class="formula">Abschr. p.a. = 50.000 ÷ 5 = 10.000 €</div><div class="formula">Betriebsbereit: Juli = Monat 7 → 6 Monate (Jul–Dez)</div><div class="formula">Abschr. Jahr 1 = 10.000 × 6/12 = 5.000 €</div><div class="formula">Bilanzansatz 31.12. Jahr 1 = 50.000 − 5.000 = 45.000 €</div><span class="badge b-merke">Gilt auch bei Gewinnmaximierung — kein Wahlrecht!</span>`},
+{q:'Was passiert nach einer außerplanmäßigen Abschreibung mit der weiteren planmäßigen Abschreibung?',a:`<strong>Neue Abschreibungsbasis und neue Restnutzungsdauer!</strong>Nach einer außerplanmäßigen Abschreibung:<ul><li>Neuen niedrigeren Buchwert als Basis nehmen</li><li>Verbleibende Restnutzungsdauer neu bestimmen</li><li>Neue jährliche planmäßige Abschreibung berechnen</li></ul><div class="formula">Neue planm. Abschr. = neuer Buchwert / Restnutzungsdauer</div>Beispiel: Buchwert nach außerplanm. Abschr. = 16.000 €, Restlaufzeit 2,5 Jahre → 16.000 / 2,5 = 6.400 €/Jahr`},
+{q:'Welcher Buchungssatz gilt bei planmäßiger Abschreibung?',a:`<strong>Buchungssatz:</strong><div class="formula">Abschreibungen auf Sachanlagen (Aufwand)<br>an Technische Anlage / Maschinen (Aktivkonto)</div>Auswirkungen:<ul><li>GuV: Aufwand steigt → JÜ sinkt (Ergebnisverschlechterung)</li><li>Bilanz: Anlagevermögen sinkt</li></ul>`},
+{q:'Welcher Buchungssatz gilt bei einer Zuschreibung?',a:`<strong>Buchungssatz:</strong><div class="formula">Technische Anlage / Maschinen (Aktivkonto)<br>an Erträge aus Werterhöhungen des AV</div>Auswirkungen:<ul><li>GuV: Ertrag steigt → JÜ steigt (Ergebniserhöhung)</li><li>Bilanz: Anlagevermögen steigt</li></ul><span class="badge b-merke">Max. bis zu den fortgeführten AHK!</span>`},
+{q:'Terminalserver Jahr 4: Buchwert 9.600 €, Schätzwert steigt auf 18.000 €. Fortgeführte AHK wären 15.000 €. Wie hoch ist die Zuschreibung?',a:`<strong>Zuschreibung max. bis fortgeführte AHK!</strong><div class="formula">Fortgeführte AHK Jahr 4 = 15.000 €</div><div class="formula">Buchwert vor Zuschreibung = 9.600 €</div><div class="formula">Zuschreibung = 15.000 − 9.600 = 5.400 €</div><div class="formula">Neuer Bilanzansatz = 15.000 €</div>Nicht bis 18.000 € (Schätzwert), weil AHK die Obergrenze sind!<br>Auswirkung Jahr 4: Abschr. 6.400 € (Aufwand) + Zuschreibung 5.400 € (Ertrag) = Ergebnisverschlechterung 1.000 €`},
+{q:'Was zählt zu den Anschaffungsnebenkosten?',a:`<strong>Alle Kosten, die anfallen, um den Vermögensgegenstand in einen betriebsbereiten Zustand zu versetzen:</strong><ul><li>Montagekosten</li><li>Transportkosten</li><li>Zölle und Einfuhrgebühren</li><li>Zulassungsgebühren</li><li>Notarkosten (bei Grundstücken)</li><li>Provisionen</li></ul><span class="badge b-verbot">NICHT: Finanzierungskosten, USt, laufende Betriebskosten</span>`},
+{q:'Was bedeutet "Bilanzzielsetzung Gewinnmaximierung" bei der Zugangsbewertung von AV?',a:`<strong>Kein Wahlrecht bei der Zugangsbewertung!</strong>Die Zugangsbewertung erfolgt immer zu den Anschaffungskosten — weder mehr noch weniger.<div class="formula">Kein Wahlrecht → immer zu AHK!</div>Bei Gewinnmaximierung kann man also NICHT mehr als die AHK ansetzen. Der Spielraum liegt nur bei:<ul><li>Abschreibungsmethode (linear vs. degressiv)</li><li>Bewertung von Erzeugnissen (Ober- vs. Untergrenze)</li><li>Finanzanlagen bei vorübergehender Wertminderung</li></ul>`},
+{q:'Was passiert beim Abschreibungsende: Kann der Bilanzansatz unter 0 € fallen?',a:`<strong>Nein — der Bilanzansatz kann nie negativ werden.</strong>Im letzten Nutzungsjahr wird nur noch der verbleibende Restbuchwert abgeschrieben (ggf. auch nur anteilig, wenn die Anlage nicht zum Jahresbeginn betriebsbereit wurde).<div class="formula">Letztes Jahr: Bilanzansatz Vorjahr − Abschr. × Monate / 12 = 0</div>Nach vollständiger Abschreibung: Anlage wird aus der Bilanz ausgebucht.`},
+];
+
+// EINHEIT 3 — FINANZANLAGEN
+UNITS[2].cards=[
+{q:'Was ist das Besondere an der Bewertung von Finanzanlagen?',a:`<strong>Keine planmäßige Abschreibung!</strong><span class="badge b-verbot">Planmäßige Abschreibung verboten</span>Finanzanlagen (Wertpapiere, Beteiligungen) unterliegen keiner zeitlichen Abnutzung → kein Wertverzehr durch Zeitablauf → keine planmäßige Abschreibung.<br><br>Zugangsbewertung: Anschaffungskosten (§ 253 (1), § 255 (1) HGB)`},
+{q:'Was gilt bei vorübergehender Wertminderung von Finanzanlagen?',a:`<strong>Gemildertes Niederstwertprinzip — Abschreibungswahlrecht!</strong><span class="badge b-wahlrecht">Wahlrecht bei vorübergehender Wertminderung</span>§ 253 (3) S. 6 HGB: Bei Finanzanlagen können außerplanmäßige Abschreibungen auch bei voraussichtlich nicht dauernder Wertminderung vorgenommen werden.<div class="formula">Gewinnminimierung: Wahlrecht ausüben → abschreiben</div><div class="formula">Gewinnmaximierung: Wahlrecht NICHT ausüben → AHK beibehalten</div>`},
+{q:'Was gilt bei dauernder Wertminderung von Finanzanlagen?',a:`<strong>§ 253 (3) HGB — Außerplanmäßige Abschreibung Pflicht!</strong><span class="badge b-pflicht">Dauernde Wertminderung → Pflicht</span>Bei voraussichtlich dauernder Wertminderung müssen Finanzanlagen auf den niedrigeren beizulegenden Wert am Bilanzstichtag abgeschrieben werden.<div class="formula">Buchungssatz: Abschreibungen auf Finanzanlagen an Wertpapiere des AV</div>`},
+{q:'Wie ist der zentrale Unterschied bei der Abschreibung: bewegliches AV vs. Finanzanlagen?',a:`<table style="width:100%;font-size:12px;border-collapse:collapse;"><tr style="background:var(--paper2)"><td style="padding:5px 7px;font-weight:700;">Kriterium</td><td style="padding:5px 7px;font-weight:700;">Bewegl. AV</td><td style="padding:5px 7px;font-weight:700;">Finanzanlagen</td></tr><tr><td style="padding:5px 7px;border-top:1px solid var(--border);">Planm. Abschr.</td><td style="padding:5px 7px;border-top:1px solid var(--border);">Pflicht</td><td style="padding:5px 7px;border-top:1px solid var(--border);">Verboten</td></tr><tr><td style="padding:5px 7px;border-top:1px solid var(--border);">Dauernde WM</td><td style="padding:5px 7px;border-top:1px solid var(--border);">Pflicht</td><td style="padding:5px 7px;border-top:1px solid var(--border);">Pflicht</td></tr><tr><td style="padding:5px 7px;border-top:1px solid var(--border);">Vorübergehende WM</td><td style="padding:5px 7px;border-top:1px solid var(--border);">Verboten</td><td style="padding:5px 7px;border-top:1px solid var(--border);">Wahlrecht!</td></tr></table>`},
+{q:'Was ist das Wertaufholungsgebot bei Finanzanlagen?',a:`<strong>§ 253 (5) HGB — Pflicht zur Zuschreibung</strong>Wenn Gründe für den niedrigeren Wertansatz nicht mehr bestehen → Zuschreibung Pflicht!<div class="formula">Zuschreibung = max. bis zu den ursprünglichen AHK</div><span class="badge b-merke">Bei Finanzanlagen keine "fortgeführten" AHK, da keine planmäßige Abschr.</span><br>Buchungssatz: Wertpapiere des AV an Erträge aus Werterhöhungen des AV`},
+{q:'Eyelook kauft 15.000 Aktien à 12,50 €. Kurs am 31.12. = 11,00 € (vorübergehend). Bilanzansatz bei Gewinnminimierung?',a:`<strong>Wahlrecht ausüben → außerplanmäßig abschreiben</strong><div class="formula">AHK: 15.000 × 12,50 = 187.500 €</div><div class="formula">Wert am 31.12.: 15.000 × 11,00 = 165.000 €</div><div class="formula">Abschreibung: 187.500 − 165.000 = 22.500 €</div><div class="formula">Bilanzansatz: 165.000 €</div>Buchungssatz: Abschr. auf Finanzanlagen 22.500 an Wertpapiere AV 22.500`},
+{q:'Eyelook kauft 15.000 Aktien à 12,50 €. Kurs am 31.12. = 11,00 € (vorübergehend). Bilanzansatz bei Gewinnmaximierung?',a:`<strong>Wahlrecht NICHT ausüben → AHK beibehalten</strong><div class="formula">AHK: 15.000 × 12,50 = 187.500 €</div><div class="formula">Bilanzansatz: 187.500 € (unverändert)</div>Keine Buchung notwendig!<br><br>Da die Wertminderung nur vorübergehend ist, muss nicht abgeschrieben werden. Wahlrecht → bei Gewinnmaximierung nicht ausüben.`},
+{q:'Jahr 2: Kurs der Xerus-Aktien steigt auf 12,00 €. Vorjahr: Abschreibung auf 165.000 € (Gewinnminimierung). Was passiert?',a:`<strong>Wertaufholung — Zuschreibungspflicht! § 253 (5)</strong>Gründe für niedrigeren Wertansatz bestehen nicht mehr → Zuschreibung Pflicht.<div class="formula">Neuer Wert: 15.000 × 12,00 = 180.000 €</div><div class="formula">Alter Ansatz: 165.000 €</div><div class="formula">Zuschreibung: 15.000 €</div>Max. Grenze: AHK = 187.500 € → 180.000 € ist darunter → vollständige Zuschreibung auf 180.000 €<br><br>Buchungssatz: Wertpapiere AV 15.000 an Erträge aus Werterhöhungen 15.000`},
+{q:'Was ist der Bilanzposten für langfristig gehaltene Aktien?',a:`<strong>Finanzanlagevermögen (Anlagevermögen)</strong>Genauer: "Anteile an verbundenen Unternehmen" oder "Beteiligungen" oder "Wertpapiere des Anlagevermögens".<br><br>Wenn die Aktien langfristig gehalten werden, um Einfluss auf das Unternehmen zu nehmen → Finanzanlagen (AV).<br>Wenn kurzfristig → Wertpapiere des UV (dann strenges NWP!)`},
+{q:'Wie lautet der Buchungssatz beim Kauf von Wertpapieren des AV?',a:`<strong>Zugangsbuchung:</strong><div class="formula">Wertpapiere des Anlagevermögens (AHK)<br>an Bank</div>Auswirkung auf die Bilanz: Aktivtausch — Anlagevermögen steigt, flüssige Mittel sinken.<br>Keine Auswirkung auf die GuV zum Zeitpunkt des Zugangs.`},
+{q:'Was passiert, wenn Jahr 2 Gewinnmaximierung war (Ansatz 187.500 €) und Kurs am 31.12. Jahr 2 = 12,00 €?',a:`<strong>AHK können beibehalten werden — keine Buchung!</strong><div class="formula">Bilanzansatz Jahr 1 (Gewinnmax.): 187.500 €</div><div class="formula">Kurs 31.12. Jahr 2: 12,00 € → 180.000 €</div><div class="formula">Bilanzansatz 31.12. Jahr 2: 187.500 € (AHK beibehalten)</div>Da keine dauernde Wertminderung vorlag und AHK als Obergrenze zulässig → keine Abschreibung, keine Buchung. AHK dürfen beibehalten werden.`},
+{q:'Wie unterscheidet sich die Zuschreibungsgrenze bei Finanzanlagen vs. beweglichem AV?',a:`<table style="width:100%;font-size:12px;border-collapse:collapse;"><tr style="background:var(--paper2)"><td style="padding:5px 7px;font-weight:700;"></td><td style="padding:5px 7px;font-weight:700;">Bewegl. AV</td><td style="padding:5px 7px;font-weight:700;">Finanzanlagen</td></tr><tr><td style="padding:5px 7px;border-top:1px solid var(--border);">Zuschreibung max. bis</td><td style="padding:5px 7px;border-top:1px solid var(--border);">Fortgeführte AHK</td><td style="padding:5px 7px;border-top:1px solid var(--border);">Ursprüngliche AHK</td></tr><tr><td style="padding:5px 7px;border-top:1px solid var(--border);">Warum?</td><td style="padding:5px 7px;border-top:1px solid var(--border);">Planm. Abschr. mindert AHK lfd.</td><td style="padding:5px 7px;border-top:1px solid var(--border);">Keine planm. Abschr.</td></tr></table>`},
+{q:'Was bedeutet "gemildertes Niederstwertprinzip" konkret in einer Prüfungsaufgabe?',a:`<strong>Prüfungsschema für Finanzanlagen:</strong><ul><li>1. Liegt eine Wertminderung vor? (Börsenwert &lt; Buchwert)</li><li>2. Ist die Wertminderung dauerhaft oder vorübergehend?</li><li>3. Dauerhaft → Pflicht zur außerplanm. Abschr.</li><li>4. Vorübergehend → Wahlrecht!</li><li>5. Bilanzzielsetzung: Gewinnmin. → abschreiben | Gewinnmax. → nicht abschreiben</li></ul>`},
+];
+
+// EINHEIT 4 — ERZEUGNISSE
+UNITS[3].cards=[
+{q:'Wie werden selbst erstellte Erzeugnisse bewertet?',a:`<strong>Herstellungskosten (§ 255 (2) HGB) — KEINE Anschaffungskosten!</strong>Selbst erstellte Güter haben keine Anschaffungskosten → Bewertung zu Herstellungskosten.<div class="formula">Untergrenze: FM + MGK + FL + FGK (= Herstellkosten)</div><div class="formula">Obergrenze: + VerwGK (Wahlrecht!) = max. Herstellungskosten</div><span class="badge b-verbot">Vertriebskosten und Forschungskosten: NIE einbeziehbar!</span>`},
+{q:'Wie berechnet man die Herstellkosten-Untergrenze?',a:`<strong>Pflichtbestandteile der Herstellungskosten:</strong><div class="formula">Fertigungsmaterial (FM)<br>+ Materialgemeinkosten (MGK in % × FM)<br>+ Fertigungslöhne (FL)<br>+ Fertigungsgemeinkosten (FGK in % × FL)<br>= Herstellkosten → UNTERGRENZE</div>Diese Positionen müssen immer einbezogen werden — kein Wahlrecht.`},
+{q:'Was ist der Unterschied zwischen Untergrenze und Obergrenze der Herstellungskosten?',a:`<div class="formula">UNTERGRENZE = FM + MGK + FL + FGK</div><div class="formula">OBERGRENZE = Untergrenze + VerwGK (Wahlrecht)</div><div class="formula">Selbstkosten = Obergrenze + VertrGK (NICHT ansetzbar!)</div><span class="badge b-wahlrecht">VerwGK: Aktivierungswahlrecht</span><span class="badge b-verbot">VertrGK + Forschungskosten: nie!</span>`},
+{q:'Welches Niederstwertprinzip gilt für fertige und unfertige Erzeugnisse?',a:`<strong>Strenges Niederstwertprinzip (§ 253 (4) HGB)!</strong><span class="badge b-pflicht">Bei jeder Wertminderung: Pflicht</span>Fertige und unfertige Erzeugnisse gehören zum Umlaufvermögen → kein Wahlrecht, keine Unterscheidung zwischen dauernder und vorübergehender Wertminderung.<div class="formula">Beide Fälle → außerplanmäßige Abschreibung Pflicht!</div>`},
+{q:'Werden Erzeugnisse planmäßig abgeschrieben?',a:`<strong>NEIN — Verbot der planmäßigen Abschreibung!</strong><span class="badge b-verbot">§ 253 (4) HGB Umkehrschluss</span>Fertige und unfertige Erzeugnisse gehören zum Umlaufvermögen. UV unterliegt keiner planmäßigen zeitlichen Abnutzung → keine planmäßige Abschreibung.<br><br>Nur außerplanmäßige Abschreibung bei Wertminderung unter den Tageswert.`},
+{q:'Wie lautet der Bilanzansatz bei Gewinnmaximierung, wenn der Tageswert über der Obergrenze liegt?',a:`<strong>Wertobergrenze ansetzen!</strong><div class="formula">Tageswert &gt; Obergrenze (max. HK)</div><div class="formula">→ Bilanzansatz = Wertobergrenze (max. Herstellungskosten)</div>Man darf nicht über den Tageswert hinausgehen — aber da der Tageswert höher ist, gilt die Wertobergrenze als Grenze.<br><span class="badge b-merke">Nie über die eigenen Herstellungskosten! Nie über den Tageswert!</span>`},
+{q:'Wie lautet der Bilanzansatz, wenn der Tageswert unter der Untergrenze liegt?',a:`<strong>Tageswert ist dann die Wertobergrenze!</strong><span class="badge b-pflicht">Pflicht zur Abschreibung — kein Wahlrecht</span><div class="formula">Tageswert &lt; Untergrenze (HK)<br>→ Bilanzansatz = Tageswert (Pflicht!)</div>Diese Regel gilt sowohl bei Gewinnmaximierung als auch bei Gewinnminimierung.<br>Der Tageswert = erzielbare Verkaufspreis − noch entstehende Kosten`},
+{q:'Wie lautet der Bilanzansatz bei Gewinnmaximierung, wenn der Tageswert zwischen Unter- und Obergrenze liegt?',a:`<strong>Tageswert ansetzen (Wahlrecht nutzen)</strong><div class="formula">Untergrenze &lt; Tageswert &lt; Obergrenze</div><div class="formula">Gewinnmax. → Tageswert (höchster zulässiger Wert)</div><div class="formula">Gewinnmin. → Untergrenze (Herstellkosten)</div><span class="badge b-merke">Man darf nicht über den Tageswert — auch bei Gewinnmaximierung!</span>`},
+{q:'Eyelook: FM 25 €, FL 40 €, MGK 60%, FGK 100%, VerwGK 20%. Was ist die Untergrenze, was die Obergrenze?',a:`<strong>Berechnung:</strong><div class="formula">FM: 25,00 €</div><div class="formula">+ MGK (60% × 25): 15,00 €</div><div class="formula">+ FL: 40,00 €</div><div class="formula">+ FGK (100% × 40): 40,00 €</div><div class="formula">= UNTERGRENZE: 120,00 €</div><div class="formula">+ VerwGK (20% × 40): 24,00 €</div><div class="formula">= OBERGRENZE: 144,00 €</div>`},
+{q:'Was ist der Gewinngestaltungsspielraum und wovon hängt er ab?',a:`<strong>Differenz zwischen Obergrenze und Untergrenze der HK</strong><div class="formula">Gewinngestaltungsspielraum = (Obergrenze − Untergrenze) × Stückzahl</div>Beispiel: Untergrenze 120 €, Obergrenze 144 €, 2.500 Stück:<div class="formula">(144 − 120) × 2.500 = 60.000 €</div>→ Je nach Bilanzzielsetzung kann der Gewinn um 60.000 € höher oder niedriger ausfallen.<span class="badge b-merke">Einschränkung: Tageswert darf nie überschritten werden!</span>`},
+{q:'Was sind Herstellungsgemeinkosten und wie werden sie berechnet?',a:`<strong>Indirekt zurechenbare Fertigungskosten</strong>Materialgemeinkosten (MGK) und Fertigungsgemeinkosten (FGK) werden als Prozentzuschlag auf die Einzelkosten berechnet:<div class="formula">MGK = MGK-Zuschlagsatz (%) × Fertigungsmaterial</div><div class="formula">FGK = FGK-Zuschlagsatz (%) × Fertigungslöhne</div>Diese Zuschlagsätze kommen aus der Kostenrechnung (Betriebsabrechnungsbogen).`},
+{q:'Was ist das Aktivierungsverbot bei Erzeugnissen?',a:`<strong>Diese Kosten dürfen NICHT in die HK einbezogen werden:</strong><ul><li>Forschungskosten</li><li>Vertriebskosten (Lagerung, Transport zum Kunden)</li><li>Allgemeine Verwaltungskosten → nur Wahlrecht (Aktivierungswahlrecht)</li></ul><span class="badge b-verbot">Forschung + Vertrieb: absolutes Verbot</span><span class="badge b-wahlrecht">VerwGK: Aktivierungswahlrecht</span>`},
+{q:'Wie lautet der Buchungssatz bei der Abschreibung von Erzeugnissen?',a:`<strong>Buchungssatz:</strong><div class="formula">(Außerplanmäßige) Abschreibungen<br>an Fertige Erzeugnisse / Unfertige Erzeugnisse</div>Auswirkungen:<ul><li>GuV: Aufwand steigt → JÜ sinkt</li><li>Bilanz: UV sinkt</li></ul><span class="badge b-pflicht">Strenges NWP: bei jeder Wertminderung Pflicht!</span>`},
+];
+
+// EINHEIT 5 — FREMDWÄHRUNGSVERBINDLICHKEITEN
+UNITS[4].cards=[
+{q:'Was ist der Devisenkassamittelkurs?',a:`<strong>Durchschnitt aus Geld- und Briefkurs</strong><div class="formula">Devisenkassamittelkurs = (Geldkurs + Briefkurs) / 2</div>Geldkurs: Bank kauft Euro (= Ankaufskurs der Bank für Fremdwährung)<br>Briefkurs: Bank verkauft Euro (= Verkaufskurs der Bank)<br><br>Devisen = ausländische bargeldlose Zahlungsmittel (z.B. Überweisungen)<br>Sorten = ausländisches Bargeld`},
+{q:'Wie werden Fremdwährungsverbindlichkeiten bei Zugang bewertet?',a:`<strong>Zugangsbewertung: Devisenkassamittelkurs bei Lieferung</strong><span class="badge b-verbot">Kein Wahlrecht!</span><div class="formula">EUR-Betrag = FW-Betrag ÷ Devisenkassamittelkurs bei Lieferung</div>Beispiel: 100.000 USD, Kurs 1,20 USD/€:<div class="formula">100.000 ÷ 1,20 = 83.333,33 €</div>Buchungssatz: Maschine 83.333 an FW-Verbindlichkeiten 83.333`},
+{q:'Was gilt für Fremdwährungsverbindlichkeiten mit Restlaufzeit ≤ 1 Jahr?',a:`<strong>§ 256a HGB — Devisenkassamittelkurs am Bilanzstichtag!</strong><span class="badge b-pflicht">Kein Wahlrecht — zwingend!</span><div class="formula">Bilanzansatz = FW-Betrag ÷ Kurs am 31.12.</div>Höchstwertprinzip gilt hier NICHT.<br>Auch nicht realisierte Gewinne werden ausgewiesen!<br><span class="badge b-merke">Restlaufzeit ≤ 1 Jahr → immer Kurs am Bilanzstichtag</span>`},
+{q:'Was gilt für Fremdwährungsverbindlichkeiten mit Restlaufzeit > 1 Jahr?',a:`<strong>§ 253 (1) HGB — Höchstwertprinzip!</strong><span class="badge b-pflicht">Von zwei Werten: den höheren ansetzen!</span><div class="formula">Wert 1: FW-Betrag ÷ Kurs bei Lieferung</div><div class="formula">Wert 2: FW-Betrag ÷ Kurs am 31.12.</div><div class="formula">→ Bilanzansatz = der HÖHERE EUR-Betrag</div><span class="badge b-merke">Nicht realisierte Gewinne dürfen NICHT ausgewiesen werden!</span>`},
+{q:'Warum ist ein höherer EUR-Betrag gleichbedeutend mit einem niedrigeren Devisenkurs?',a:`<strong>Reziproke Beziehung: EUR-Betrag ↑ = Kurs (USD/€) ↓</strong><div class="formula">EUR-Betrag = USD-Betrag ÷ Kurs (USD/€)</div>Je mehr USD man für 1 € bekommt (hoher Kurs), desto weniger € muss man für eine bestimmte USD-Summe bezahlen.<br><br>Beispiel: 100.000 USD<br>Kurs 1,20 USD/€ → 83.333 € (höherer €-Betrag!)<br>Kurs 1,25 USD/€ → 80.000 € (niedrigerer €-Betrag)<br><br>Bei Restlaufzeit &gt; 1 Jahr: höherer €-Betrag = schlechterer Fall für das Unternehmen`},
+{q:'100.000 USD, Kurs Lieferung 1,20, Kurs 31.12 = 1,25, Restlaufzeit 3 Monate. Wie hoch ist der Bilanzansatz?',a:`<strong>Restlaufzeit ≤ 1 Jahr → § 256a: Kurs am 31.12.</strong><div class="formula">Wert am 31.12.: 100.000 ÷ 1,25 = 80.000 €</div><div class="formula">Zugangswert: 100.000 ÷ 1,20 = 83.333 €</div><div class="formula">Bilanzansatz: 80.000 € (Kurs am 31.12.)</div><div class="formula">Kursgewinn: 83.333 − 80.000 = 3.333 €</div>Buchungssatz: FW-Verbindlichkeiten 3.333 an Sonst. betr. Erträge 3.333<br>Auswirkung: Gewinnerhöhung 3.333 €`},
+{q:'100.000 USD, Kurs Lieferung 1,20, Kurs 31.12 = 1,15, Restlaufzeit 3 Monate. Wie hoch ist der Bilanzansatz?',a:`<strong>Restlaufzeit ≤ 1 Jahr → § 256a: Kurs am 31.12.</strong><div class="formula">Wert am 31.12.: 100.000 ÷ 1,15 = 86.957 €</div><div class="formula">Zugangswert: 100.000 ÷ 1,20 = 83.333 €</div><div class="formula">Bilanzansatz: 86.957 € (Kurs am 31.12.)</div><div class="formula">Kursverlust: 86.957 − 83.333 = 3.624 €</div>Buchungssatz: Sonst. betr. Aufw. 3.624 an FW-Verbindlichkeiten 3.624<br>Auswirkung: Gewinnminderung 3.624 €`},
+{q:'100.000 USD, Kurs Lieferung 1,20, Kurs 31.12 = 1,25, Restlaufzeit 18 Monate. Wie hoch ist der Bilanzansatz?',a:`<strong>Restlaufzeit &gt; 1 Jahr → § 253 (1): Höchstwertprinzip</strong><div class="formula">Wert bei Lieferung: 100.000 ÷ 1,20 = 83.333 €</div><div class="formula">Wert am 31.12.: 100.000 ÷ 1,25 = 80.000 €</div><div class="formula">Bilanzansatz: 83.333 € (der HÖHERE Wert!)</div>Keine Buchung notwendig — kein Kursgewinnausweis bei RL &gt; 1 Jahr!<br>Auswirkung: keine Auswirkung auf den Gewinn.`},
+{q:'Was passiert, wenn bei Restlaufzeit > 1 Jahr der Kurs am 31.12. ungünstiger ist (Kursverlust)?',a:`<strong>Wenn Wert am 31.12. > Zugangswert → Buchungspflicht!</strong><div class="formula">Beispiel: Zugang 83.333 €, 31.12: 86.957 €</div><div class="formula">Kursverlust: 86.957 − 83.333 = 3.624 €</div>Buchungssatz: Sonst. betr. Aufw. (Kursverlust) an FW-Verbindlichkeiten<br><br>Auswirkung: Gewinnminderung um den Kursverlust<br>Bilanz: Fremdkapital (FW-Verbindlichkeiten) steigt`},
+{q:'Was passiert am nächsten Bilanzstichtag, wenn die Restlaufzeit auf ≤ 1 Jahr gesunken ist?',a:`<strong>Wechsel von § 253 (1) zu § 256a HGB!</strong>Am nächsten Bilanzstichtag ist die Restlaufzeit möglicherweise ≤ 1 Jahr → dann gilt § 256a und der Kurs am Bilanzstichtag wird angesetzt.<div class="formula">Prüfungsschema: Immer zuerst Restlaufzeit prüfen!</div>Beispiel aus Unterricht: Im Jahr 1 RL &gt; 1 Jahr → § 253, im Jahr 2 RL ≤ 1 Jahr → § 256a`},
+{q:'Was ist der Unterschied in der Gewinnauswirkung: RL ≤ 1 Jahr vs. RL > 1 Jahr?',a:`<table style="width:100%;font-size:12px;border-collapse:collapse;"><tr style="background:var(--paper2)"><td style="padding:5px;font-weight:700;"></td><td style="padding:5px;font-weight:700;">RL ≤ 1 Jahr</td><td style="padding:5px;font-weight:700;">RL &gt; 1 Jahr</td></tr><tr><td style="padding:5px;border-top:1px solid var(--border);">Kursgewinn</td><td style="padding:5px;border-top:1px solid var(--border);">Wird ausgewiesen!</td><td style="padding:5px;border-top:1px solid var(--border);">Nicht ausgewiesen</td></tr><tr><td style="padding:5px;border-top:1px solid var(--border);">Kursverlust</td><td style="padding:5px;border-top:1px solid var(--border);">Wird ausgewiesen</td><td style="padding:5px;border-top:1px solid var(--border);">Wird ausgewiesen</td></tr><tr><td style="padding:5px;border-top:1px solid var(--border);">Prinzip</td><td style="padding:5px;border-top:1px solid var(--border);">§ 256a</td><td style="padding:5px;border-top:1px solid var(--border);">§ 253 (1) Höchstwert</td></tr></table>`},
+{q:'Wie lautet das Prüfungsschema für Fremdwährungsverbindlichkeiten?',a:`<strong>Schritt-für-Schritt:</strong><ul><li>1. Bilanzseite bestimmen: Passiva (Schulden)</li><li>2. Zugangsbewertung: Kurs bei Lieferung × FW-Betrag → EUR-Betrag</li><li>3. Restlaufzeit am Bilanzstichtag prüfen!</li><li>4a. RL ≤ 1 Jahr: § 256a → Kurs am 31.12. (zwingend)</li><li>4b. RL &gt; 1 Jahr: § 253 (1) → Höchstwert aus beiden Kursen</li><li>5. Buchungssatz und Gewinnauswirkung bestimmen</li></ul>`},
+{q:'Was ist bei der Tilgung einer Fremdwährungsverbindlichkeit zu beachten?',a:`<strong>Bei Zahlung: Verbindlichkeit buchen zum letzten Bilanzansatz</strong>Die Verbindlichkeit wird zum Bilanzkurs am letzten 31.12. gebucht. Die Zahlung erfolgt zum aktuellen Tageskurs.<div class="formula">Differenz = weiterer Kursgewinn oder Kursverlust im neuen Jahr</div>Buchungssatz: FW-Verbindlichkeiten (letzter Buchwert) an Bank (aktueller Tageskurs)<br>Differenz → Sonst. betr. Erträge oder Sonst. betr. Aufw.`},
+];
+
+// ALLE KARTEN
+UNITS[5]={name:'Alle Karten gemischt',color:'var(--c1)',bg:'var(--c1l)',cards:[]};
+UNITS[0].cards.forEach(c=>UNITS[5].cards.push({...c,unit:0}));
+UNITS[1].cards.forEach(c=>UNITS[5].cards.push({...c,unit:1}));
+UNITS[2].cards.forEach(c=>UNITS[5].cards.push({...c,unit:2}));
+UNITS[3].cards.forEach(c=>UNITS[5].cards.push({...c,unit:3}));
+UNITS[4].cards.forEach(c=>UNITS[5].cards.push({...c,unit:4}));
+
+/* ═══════════════════════════════════════
+   APP STATE
+═══════════════════════════════════════ */
+let curUnit=0, cards=[], idx=0, flipped=false, known=0, unknown=0;
+
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+
+function goHome(){
+  document.getElementById('landing').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.removeEventListener('keydown',keyHandler);
+}
+
+function startUnit(u){
+  curUnit=u;
+  const unit=UNITS[u];
+  cards=shuffle([...unit.cards]);
+  idx=0;flipped=false;known=0;unknown=0;
+  document.getElementById('landing').style.display='none';
+  const app=document.getElementById('app');
+  app.style.display='flex';
+  document.getElementById('tb-title').textContent=unit.name;
+  document.getElementById('prog-fill').style.background=unit.color;
+  renderCard();
+  document.addEventListener('keydown',keyHandler);
+}
+
+function keyHandler(e){
+  if(e.code==='Space'){e.preventDefault();flipCard();}
+  if(e.code==='ArrowRight'&&flipped) markKnown();
+  if(e.code==='ArrowLeft'&&flipped) markUnknown();
+}
+
+function renderCard(){
+  if(idx>=cards.length){showDone();return;}
+  const card=cards[idx];
+  const unit=UNITS[curUnit];
+  const unitForCard=card.unit!==undefined?UNITS[card.unit]:unit;
+  flipped=false;
+  const pct=Math.round((idx/cards.length)*100);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('tb-prog').textContent=`${idx+1} / ${cards.length}`;
+  document.getElementById('card-area').innerHTML=`
+<div class="flip-wrap" id="flip-wrap" onclick="flipCard()">
+  <div class="flip-inner" id="flip-inner" style="min-height:260px;">
+    <div class="flip-face" style="border-top:3px solid ${unitForCard.color};">
+      <div class="card-label" style="color:${unitForCard.color};">❓ Frage</div>
+      <div class="card-question">${card.q}</div>
+      <div class="card-hint">Tippe oder drücke Leertaste zum Aufdecken</div>
+    </div>
+    <div class="flip-face flip-back" style="border-top:3px solid ${unitForCard.color};">
+      <div class="card-label" style="color:${unitForCard.color};">✓ Antwort</div>
+      <div class="card-answer" style="color:${unitForCard.color}==var(--c1)?'inherit':'inherit'">${card.a}</div>
+    </div>
+  </div>
+</div>
+<div class="flip-hint" id="flip-hint" style="display:none;">
+  ← Noch üben &nbsp;|&nbsp; Gewusst →
+</div>
+<div class="controls">
+  <button class="ctrl-btn" id="btn-unknown" onclick="markUnknown()" disabled style="color:var(--c5);border-color:var(--c5m);">↩ Noch üben</button>
+  <button class="ctrl-btn" id="btn-known" onclick="markKnown()" disabled style="color:var(--c3);border-color:var(--c3m);">Gewusst ✓</button>
+</div>
+<div class="kb-hint">Leertaste = umdrehen &nbsp;·&nbsp; → = Gewusst &nbsp;·&nbsp; ← = Noch üben</div>
+`;
+}
+
+function flipCard(){
+  flipped=!flipped;
+  const inner=document.getElementById('flip-inner');
+  if(inner) inner.classList.toggle('flipped',flipped);
+  const hint=document.getElementById('flip-hint');
+  if(hint) hint.style.display=flipped?'block':'none';
+  const bu=document.getElementById('btn-unknown');
+  const bk=document.getElementById('btn-known');
+  if(bu) bu.disabled=!flipped;
+  if(bk) bk.disabled=!flipped;
+}
+
+function markKnown(){
+  if(!flipped)return;
+  known++;idx++;
+  renderCard();
+}
+function markUnknown(){
+  if(!flipped)return;
+  unknown++;
+  // move card to end
+  cards.push(cards[idx]);
+  idx++;
+  renderCard();
+}
+
+function showDone(){
+  document.getElementById('prog-fill').style.width='100%';
+  document.getElementById('tb-prog').textContent='Fertig!';
+  const unit=UNITS[curUnit];
+  document.getElementById('card-area').innerHTML=`
+<div class="done-screen">
+  <div class="done-emoji">${known===cards.length?'🎉':'💪'}</div>
+  <div class="done-title">${known>=cards.length*0.9?'Super gemacht!':known>=cards.length*0.7?'Gut unterwegs!':'Weiter üben!'}</div>
+  <div class="done-sub">Du hast alle ${cards.length} Karten durchgearbeitet.</div>
+  <div class="done-stats">
+    <div class="done-stat"><div class="done-stat-val" style="color:var(--c3);">${known}</div><div class="done-stat-lbl">Gewusst</div></div>
+    <div class="done-stat"><div class="done-stat-val" style="color:var(--c5);">${unknown}</div><div class="done-stat-lbl">Wiederholt</div></div>
+    <div class="done-stat"><div class="done-stat-val">${Math.round(known/(known+unknown)*100)} %</div><div class="done-stat-lbl">Quote</div></div>
+  </div>
+  <div class="done-btns">
+    <button class="ctrl-btn primary" onclick="startUnit(${curUnit})">Nochmal</button>
+    <button class="ctrl-btn" onclick="goHome()">Andere Einheit</button>
+  </div>
+</div>
+`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bewertung nach HGB — Lernapp Abitur</title>
+<style>
+:root {
+  --ink:#18181B;--ink2:#52525B;--ink3:#A1A1AA;
+  --paper:#FFFFFF;--paper2:#F4F4F5;--paper3:#FAFAFA;
+  --border:#E4E4E7;--border2:#D4D4D8;
+  --c1:#7C3AED;--c1l:#F5F3FF;--c1m:#DDD6FE;
+  --c2:#0369A1;--c2l:#F0F9FF;--c2m:#BAE6FD;
+  --c3:#065F46;--c3l:#ECFDF5;--c3m:#A7F3D0;
+  --c4:#B45309;--c4l:#FFFBEB;--c4m:#FDE68A;
+  --c5:#BE123C;--c5l:#FFF1F2;--c5m:#FECDD3;
+  --gut:#15803D;--gut-bg:#F0FDF4;
+  --mittel:#B45309;--mittel-bg:#FFFBEB;
+  --schlecht:#B91C1C;--schlecht-bg:#FEF2F2;
+  --radius:12px;--rsm:7px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:0 4px 12px rgba(0,0,0,.10),0 2px 4px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--paper3);color:var(--ink);font-size:14px;line-height:1.6;min-height:100vh;}
+
+/* LANDING */
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;}
+.land-logo{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:2rem;}
+.land-title{font-size:clamp(26px,5vw,42px);font-weight:700;letter-spacing:-.03em;text-align:center;line-height:1.15;margin-bottom:.65rem;}
+.land-title span{color:var(--c1);}
+.land-sub{font-size:14px;color:var(--ink2);text-align:center;margin-bottom:2.5rem;max-width:480px;}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;width:100%;max-width:780px;}
+.mcard{background:var(--paper);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.5rem;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;text-align:left;position:relative;overflow:hidden;}
+.mcard::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .18s;}
+.mcard:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.mcard:hover::before{opacity:1;}
+.mc1::before{background:var(--c1l);} .mc1:hover{border-color:var(--c1);}
+.mc2::before{background:var(--c2l);} .mc2:hover{border-color:var(--c2);}
+.mc3::before{background:var(--c3l);} .mc3:hover{border-color:var(--c3);}
+.mc4::before{background:var(--c4l);} .mc4:hover{border-color:var(--c4);}
+.mc5::before{background:var(--c5l);} .mc5:hover{border-color:var(--c5);}
+.mcard>*{position:relative;}
+.mcard-icon{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:.9rem;}
+.mc1 .mcard-icon{background:var(--c1l);}
+.mc2 .mcard-icon{background:var(--c2l);}
+.mc3 .mcard-icon{background:var(--c3l);}
+.mc4 .mcard-icon{background:var(--c4l);}
+.mc5 .mcard-icon{background:var(--c5l);}
+.mcard-title{font-size:15px;font-weight:700;letter-spacing:-.02em;margin-bottom:.3rem;}
+.mc1 .mcard-title{color:var(--c1);}
+.mc2 .mcard-title{color:var(--c2);}
+.mc3 .mcard-title{color:var(--c3);}
+.mc4 .mcard-title{color:var(--c4);}
+.mc5 .mcard-title{color:var(--c5);}
+.mcard-desc{font-size:12px;color:var(--ink2);line-height:1.6;}
+.mcard-arrow{position:absolute;top:1.25rem;right:1.25rem;font-size:16px;color:var(--border2);transition:color .15s,transform .15s;}
+.mcard:hover .mcard-arrow{color:var(--ink2);transform:translateX(3px);}
+
+/* APP SHELL */
+#app{display:none;min-height:100vh;flex-direction:column;}
+.topbar{background:var(--paper);border-bottom:1px solid var(--border);padding:0 1.5rem;position:sticky;top:0;z-index:200;display:flex;align-items:center;height:52px;gap:1rem;}
+.tb-back{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);cursor:pointer;display:flex;align-items:center;gap:5px;border:none;background:none;transition:color .15s;}
+.tb-back:hover{color:var(--ink);}
+.tb-sep{width:1px;height:20px;background:var(--border);}
+.tb-mod{font-size:13px;font-weight:700;}
+.navtabs{background:var(--paper);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;overflow-x:auto;gap:0;}
+.ntab{padding:13px 16px;font-size:12px;font-weight:500;border:none;background:transparent;cursor:pointer;color:var(--ink2);border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s;}
+.ntab:hover{color:var(--ink);}
+.ntab.active{border-bottom-color:currentColor;}
+.main{max-width:1100px;margin:0 auto;padding:1.75rem 1.5rem;}
+.sec{display:none;}.sec.active{display:block;}
+
+/* CARDS */
+.card{background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow);}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;}
+.card-grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;}
+.sec-title{font-size:22px;font-weight:700;letter-spacing:-.03em;margin-bottom:.3rem;}
+.sec-sub{font-size:13px;color:var(--ink2);margin-bottom:1.5rem;}
+h3{font-size:15px;font-weight:700;margin-bottom:.5rem;}
+h4{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:.4rem;}
+p.desc{font-size:12px;color:var(--ink2);line-height:1.65;}
+.sep{height:1px;background:var(--border);margin:.85rem 0;}
+
+/* FORMULA */
+.formula{background:#F5F3FF;border-left:3px solid var(--c1);border-radius:0 var(--rsm) var(--rsm) 0;padding:.6rem 1rem;font-family:'SF Mono','Fira Code',monospace;font-size:12px;color:var(--ink);margin:.6rem 0;}
+.formula.blue{background:var(--c2l);border-left-color:var(--c2);}
+.formula.green{background:var(--c3l);border-left-color:var(--c3);}
+.formula.amber{background:var(--c4l);border-left-color:var(--c4);}
+.formula.red{background:var(--c5l);border-left-color:var(--c5);}
+.hinweis{font-size:11px;color:var(--ink3);margin-top:3px;}
+
+/* BADGES */
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;letter-spacing:.03em;}
+.b-gut{background:var(--gut-bg);color:var(--gut);}
+.b-mittel{background:var(--mittel-bg);color:var(--mittel);}
+.b-schlecht{background:var(--schlecht-bg);color:var(--schlecht);}
+.b-pflicht{background:#FEF2F2;color:#B91C1C;}
+.b-verbot{background:#FEF2F2;color:#B91C1C;}
+.b-wahlrecht{background:#FFFBEB;color:#B45309;}
+.b-leicht{background:var(--c3l);color:var(--c3);}
+.b-schwer{background:var(--c5l);color:var(--c5);}
+
+/* TABLE */
+.kz-table{width:100%;border-collapse:collapse;font-size:12px;}
+.kz-table th{text-align:left;padding:7px 8px;border-bottom:2px solid var(--border);color:var(--ink3);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.06em;}
+.kz-table td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:top;}
+.kz-table tr:last-child td{border-bottom:none;}
+.kz-table td:first-child{font-weight:600;}
+.mono{font-family:'SF Mono','Fira Code',monospace;font-size:11px;color:var(--ink2);}
+
+/* QUIZ */
+.filter-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.75rem;}
+.fbtn{padding:5px 11px;font-size:11px;font-weight:600;border:1px solid var(--border);border-radius:99px;cursor:pointer;background:var(--paper);color:var(--ink2);transition:all .12s;}
+.fbtn:hover{background:var(--paper2);}
+.fbtn.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.mbtn{padding:7px 15px;font-size:12px;font-weight:600;border:1px solid var(--border2);border-radius:var(--rsm);cursor:pointer;background:var(--paper);color:var(--ink2);transition:all .12s;}
+.mbtn:hover{background:var(--paper2);}
+.mbtn.active{background:var(--c1);color:#fff;border-color:var(--c1);}
+.btn-start{padding:10px 24px;font-size:13px;font-weight:700;border:none;border-radius:var(--rsm);cursor:pointer;background:var(--c1);color:#fff;transition:opacity .15s;margin-bottom:1.25rem;}
+.btn-start:hover{opacity:.85;}
+.progress-bar{height:4px;background:var(--paper2);border-radius:2px;margin-bottom:1.25rem;overflow:hidden;}
+.progress-fill{height:100%;border-radius:2px;background:var(--c1);transition:width .35s;}
+.q-counter{font-size:11px;color:var(--ink3);margin-bottom:.35rem;font-weight:500;}
+.quiz-q{font-size:15px;font-weight:600;margin-bottom:1rem;line-height:1.5;letter-spacing:-.01em;}
+.quiz-opts{display:flex;flex-direction:column;gap:7px;margin-bottom:.9rem;}
+.quiz-opt{padding:10px 14px;border:1px solid var(--border2);border-radius:var(--rsm);cursor:pointer;font-size:13px;background:var(--paper);color:var(--ink);text-align:left;transition:background .1s,border-color .1s;}
+.quiz-opt:hover:not(:disabled){background:var(--paper2);}
+.quiz-opt.correct{background:#F0FDF4;border-color:#16A34A;color:#15803D;font-weight:600;}
+.quiz-opt.wrong{background:#FEF2F2;border-color:#DC2626;color:#B91C1C;}
+.quiz-opt:disabled{cursor:default;}
+.qfb{font-size:13px;line-height:1.6;padding:10px 13px;border-radius:var(--rsm);display:none;}
+.qfb.show{display:block;}
+.qfb.ok{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0;}
+.qfb.nok{background:#FEF2F2;color:#B91C1C;border:1px solid #FCA5A5;}
+.next-btn{margin-top:1rem;padding:8px 20px;border:1px solid var(--border2);border-radius:var(--rsm);cursor:pointer;font-size:13px;font-weight:600;background:var(--paper);color:var(--ink);}
+.next-btn:hover{background:var(--paper2);}
+.calc-q-box{background:var(--paper2);border-radius:var(--rsm);padding:10px 12px;font-size:12px;margin-bottom:.75rem;line-height:1.8;border-left:3px solid var(--border2);}
+.answer-input{border:1px solid var(--border2);border-radius:var(--rsm);padding:7px 10px;font-size:14px;width:120px;background:var(--paper);color:var(--ink);outline:none;}
+.answer-input:focus{border-color:var(--c1);}
+.check-btn{padding:7px 16px;border:1px solid var(--border2);border-radius:var(--rsm);cursor:pointer;font-size:12px;font-weight:600;background:var(--paper);color:var(--ink);}
+.score-big{font-size:52px;font-weight:800;letter-spacing:-.05em;text-align:center;margin:1rem 0 .25rem;}
+.score-sub{text-align:center;font-size:14px;color:var(--ink2);margin-bottom:1rem;}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:.9rem 0;}
+.stat{background:var(--paper2);border-radius:var(--rsm);padding:.85rem;text-align:center;}
+.stat-val{font-size:22px;font-weight:800;}
+.stat-lbl{font-size:11px;color:var(--ink2);margin-top:2px;}
+
+/* RECHNER */
+.input-label{font-size:11px;color:var(--ink2);margin-bottom:3px;font-weight:600;}
+input[type=number]{border:1px solid var(--border2);border-radius:var(--rsm);padding:6px 10px;font-size:13px;background:var(--paper);color:var(--ink);outline:none;width:140px;}
+input[type=number]:focus{border-color:var(--c1);}
+.result-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:.75rem;}
+.result-table td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.result-table tr:last-child td{border-bottom:none;font-weight:700;}
+.result-table td:first-child{color:var(--ink2);}
+.result-table td:last-child{text-align:right;font-weight:600;}
+
+/* DECISION TREE */
+.tree{display:flex;flex-direction:column;gap:10px;padding:1rem 0;}
+.tree-node{background:var(--paper);border:1.5px solid var(--border);border-radius:var(--rsm);padding:.75rem 1rem;font-size:13px;position:relative;}
+.tree-node.root{border-color:var(--c1);background:var(--c1l);}
+.tree-node.question{border-color:var(--c2);background:var(--c2l);}
+.tree-node.result-ok{border-color:var(--c3);background:var(--c3l);}
+.tree-node.result-warn{border-color:var(--c4);background:var(--c4l);}
+.tree-node.result-no{border-color:var(--c5);background:var(--c5l);}
+.tree-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;}
+.tree-node.root .tree-label{color:var(--c1);}
+.tree-node.question .tree-label{color:var(--c2);}
+.tree-node.result-ok .tree-label{color:var(--c3);}
+.tree-node.result-warn .tree-label{color:var(--c4);}
+.tree-node.result-no .tree-label{color:var(--c5);}
+.tree-connector{display:flex;align-items:center;gap:8px;padding-left:1.5rem;}
+.tree-arrow{font-size:12px;color:var(--ink3);}
+.tree-branch{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.year-tabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap;}
+.yr-tab{padding:6px 14px;font-size:12px;font-weight:600;border:1px solid var(--border2);border-radius:var(--rsm);cursor:pointer;background:var(--paper);color:var(--ink2);transition:all .12s;}
+.yr-tab:hover{background:var(--paper2);}
+.yr-tab.active{background:var(--c1);color:#fff;border-color:var(--c1);}
+
+@media(max-width:600px){.main{padding:1rem;}.card-grid,.card-grid-3{grid-template-columns:1fr;}.tree-branch{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div style="position:fixed;top:12px;left:12px;z-index:9999;">
+  <a href="index.html" style="display:inline-flex;align-items:center;gap:6px;background:rgba(15,23,42,.85);backdrop-filter:blur(8px);color:#E2E8F0;font-size:12px;font-weight:600;text-decoration:none;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.12);letter-spacing:.04em;transition:all .15s;" onmouseover="this.style.background='rgba(109,40,217,.9)'" onmouseout="this.style.background='rgba(15,23,42,.85)'">← Startseite</a>
+</div>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="land-logo">BPE 12.2 · Abitur­vorbereitung BWL</div>
+  <h1 class="land-title">Bewertung nach <span>HGB</span></h1>
+  <p class="land-sub">Wähle ein Thema. Theorie, Entscheidungsbäume, Rechner und Quiz — alles drin.</p>
+  <div class="module-grid">
+    <button class="mcard mc1" onclick="openMod('prinzipien')">
+      <div class="mcard-icon">⚖️</div>
+      <div class="mcard-title">Bewertungs­prinzipien</div>
+      <p class="mcard-desc">Vorsichts-, Realisations-, Imparitäts-, Niederstwert- und Höchstwertprinzip nach HGB</p>
+      <span class="mcard-arrow">→</span>
+    </button>
+    <button class="mcard mc2" onclick="openMod('anlage')">
+      <div class="mcard-icon">🔧</div>
+      <div class="mcard-title">Bewegliches Anlage­vermögen</div>
+      <p class="mcard-desc">Anschaffungskosten, planmäßige & außerplanmäßige Abschreibung, Zuschreibung</p>
+      <span class="mcard-arrow">→</span>
+    </button>
+    <button class="mcard mc3" onclick="openMod('finanz')">
+      <div class="mcard-icon">📈</div>
+      <div class="mcard-title">Finanz­anlagen</div>
+      <p class="mcard-desc">Gemildertes Niederstwertprinzip, Abschreibungswahlrecht, Wertaufholung</p>
+      <span class="mcard-arrow">→</span>
+    </button>
+    <button class="mcard mc4" onclick="openMod('erzeugnisse')">
+      <div class="mcard-icon">🏭</div>
+      <div class="mcard-title">Fertige & unfertige Erzeugnisse</div>
+      <p class="mcard-desc">Herstellungskosten, Wertober- und -untergrenze, strenges Niederstwertprinzip</p>
+      <span class="mcard-arrow">→</span>
+    </button>
+    <button class="mcard mc5" onclick="openMod('fremdwaehrung')">
+      <div class="mcard-icon">💱</div>
+      <div class="mcard-title">Fremdwährungs­verbindlichkeiten</div>
+      <p class="mcard-desc">Restlaufzeit ≤ 1 Jahr vs. > 1 Jahr, Devisenkassamittelkurs, Höchstwertprinzip</p>
+      <span class="mcard-arrow">→</span>
+    </button>
+    <button class="mcard mc1" onclick="openMod('quiz')">
+      <div class="mcard-icon">🎯</div>
+      <div class="mcard-title">Quiz — alle Themen</div>
+      <p class="mcard-desc">Multiple Choice und Rechenaufgaben zu allen Bewertungsbereichen</p>
+      <span class="mcard-arrow">→</span>
+    </button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <button class="tb-back" onclick="goHome()">← Startseite</button>
+    <div class="tb-sep"></div>
+    <span class="tb-mod" id="tb-label" style="color:var(--c1)"></span>
+    <div style="flex:1"></div>
+    <span style="font-size:11px;color:var(--ink3);">BPE 12.2</span>
+  </div>
+  <nav class="navtabs" id="navtabs"></nav>
+  <div class="main" id="main-content"></div>
+</div>
+
+<script>
+let curMod='';
+
+function goHome(){
+  document.getElementById('landing').style.display='flex';
+  document.getElementById('app').style.display='none';
+}
+
+function openMod(mod){
+  curMod=mod;
+  document.getElementById('landing').style.display='none';
+  const app=document.getElementById('app');
+  app.style.display='flex';
+  const labels={prinzipien:'Bewertungsprinzipien',anlage:'Bewegliches Anlagevermögen',finanz:'Finanzanlagen',erzeugnisse:'Fertige & unfertige Erzeugnisse',fremdwaehrung:'Fremdwährungsverbindlichkeiten',quiz:'Quiz — alle Themen'};
+  document.getElementById('tb-label').textContent=labels[mod]||mod;
+  buildNav(mod);
+}
+
+function buildNav(mod){
+  const nav=document.getElementById('navtabs');
+  const mc=document.getElementById('main-content');
+  const navConfigs={
+    prinzipien:[['p-theorie','Theorie'],['p-faelle','Fallbeispiele'],['p-uebersicht','Übersicht HGB']],
+    anlage:[['a-theorie','Theorie'],['a-ahk','Anschaffungskosten-Rechner'],['a-abschreibung','Abschreibungsrechner'],['a-faelle','Fallbeispiele']],
+    finanz:[['f-theorie','Theorie'],['f-faelle','Fallbeispiele Eyelook'],['f-entscheidung','Entscheidungsbaum']],
+    erzeugnisse:[['e-theorie','Theorie'],['e-rechner','Herstellungskosten-Rechner'],['e-faelle','Fallbeispiele']],
+    fremdwaehrung:[['fw-theorie','Theorie'],['fw-rechner','Rechner'],['fw-entscheidung','Entscheidungsbaum'],['fw-faelle','Fallbeispiele']],
+    quiz:[['q-quiz','Quiz starten']]
+  };
+  const tabs=navConfigs[mod]||[];
+  nav.innerHTML=tabs.map((t,i)=>`<button class="ntab${i===0?' active':''}" style="color:var(--c1)" onclick="showTab('${t[0]}',this)">${t[1]}</button>`).join('');
+  mc.innerHTML=getContent(mod);
+  const firstId=tabs[0]?.[0];
+  if(firstId){
+    document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+    const el=document.getElementById(firstId);
+    if(el)el.classList.add('active');
+  }
+  if(mod==='quiz') initQuiz();
+}
+
+function showTab(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el)el.classList.add('active');
+  if(btn){document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');}
+  if(id==='a-abschreibung') calcAbschreibung();
+  if(id==='a-ahk') calcAHK();
+  if(id==='e-rechner') calcHK();
+  if(id==='fw-rechner') calcFW();
+}
+
+/* ══ CONTENT ══ */
+function getContent(mod){
+  if(mod==='prinzipien') return contentPrinzipien();
+  if(mod==='anlage') return contentAnlage();
+  if(mod==='finanz') return contentFinanz();
+  if(mod==='erzeugnisse') return contentErzeugnisse();
+  if(mod==='fremdwaehrung') return contentFremdwaehrung();
+  if(mod==='quiz') return contentQuiz();
+  return '';
+}
+
+/* ══ PRINZIPIEN ══ */
+function contentPrinzipien(){return`
+<div id="p-theorie" class="sec active">
+<div class="sec-title">Bewertungsprinzipien nach HGB</div>
+<p class="sec-sub">Das Vorsichtsprinzip (§ 252 HGB) ist das übergeordnete Leitprinzip — es schützt die Gläubiger.</p>
+<div class="card" style="border-top:3px solid var(--c1);">
+<h3 style="color:var(--c1)">Vorsichtsprinzip — Gläubigerschutz</h3>
+<p class="desc">Es ist vorsichtig zu bewerten: Auf der Aktivseite gilt <strong>Niederstwertprinzip</strong> (Vermögen eher niedrig), auf der Passivseite <strong>Höchstwertprinzip</strong> (Schulden eher hoch). Verbot des Ausweises nicht realisierter Gewinne!</p>
+<div class="sep"></div>
+<div class="card-grid-3" style="margin-top:.5rem;">
+<div>
+<h4>Realisationsprinzip</h4>
+<div class="formula">§ 252 (1) Ziff. 4 HGB</div>
+<p class="desc">Gewinne dürfen erst ausgewiesen werden, wenn sie durch einen Umsatzakt realisiert sind. Nicht realisierte Gewinne dürfen NICHT ausgewiesen werden.</p>
+<span class="badge b-verbot">Verbot nicht realisierter Gewinne</span>
+</div>
+<div>
+<h4>Imparitätsprinzip</h4>
+<div class="formula">§ 252 (1) Ziff. 4 HGB</div>
+<p class="desc">Ungleichbehandlung von Gewinnen und Verlusten: Drohende Verluste müssen ausgewiesen werden, auch wenn sie noch nicht eingetreten sind.</p>
+<span class="badge b-pflicht">Pflicht zum Ausweis drohender Verluste</span>
+</div>
+<div>
+<h4>Periodengerechtigkeit</h4>
+<div class="formula">§ 252 (1) Ziff. 5 HGB</div>
+<p class="desc">Aufwendungen und Erträge sind dem Geschäftsjahr zuzuordnen, in dem sie wirtschaftlich entstanden sind — unabhängig vom Zahlungszeitpunkt.</p>
+<span class="badge b-pflicht">Periodengerechte Erfolgsermittlung</span>
+</div>
+</div>
+</div>
+<div class="card-grid" style="margin-top:0;">
+<div class="card" style="border-top:3px solid var(--c2);">
+<h3 style="color:var(--c2)">Niederstwertprinzip — Aktivseite</h3>
+<p class="desc" style="margin-bottom:.75rem;">Für Vermögensgegenstände: Der niedrigere Wert ist anzusetzen. Unterscheidung nach Dauerhaftigkeit der Wertminderung:</p>
+<div class="sep"></div>
+<h4>Gemildertes NWP (Anlagevermögen)</h4>
+<p class="desc">Bei <em>vorübergehender</em> Wertminderung: Abschreibungswahlrecht. Bei <em>dauernder</em> Wertminderung: Abschreibungspflicht.</p>
+<div class="formula blue">Gilt für: bewegl. AV (Finanzanlagen: auch bei vorüberehend)</div>
+<div class="sep"></div>
+<h4>Strenges NWP (Umlaufvermögen)</h4>
+<p class="desc">Bei jeder Wertminderung (dauerhaft oder vorübergehend): Abschreibungspflicht. Kein Wahlrecht.</p>
+<div class="formula blue">Gilt für: UV (Vorräte, Wertpapiere UV, Forderungen)</div>
+</div>
+<div class="card" style="border-top:3px solid var(--c5);">
+<h3 style="color:var(--c5)">Höchstwertprinzip — Passivseite</h3>
+<p class="desc" style="margin-bottom:.75rem;">Für Verbindlichkeiten: Der höhere Wert ist anzusetzen. Verbindlichkeiten sind zum Erfüllungsbetrag anzusetzen (§ 253 (1) S. 2 HGB).</p>
+<div class="formula red">Verbindlichkeiten → höherer von zwei Werten</div>
+<div class="sep"></div>
+<h4>Anwendungsfälle</h4>
+<ul style="font-size:12px;line-height:2;padding-left:1.1rem;color:var(--ink2);">
+<li>Fremdwährungsverbindlichkeiten (Restlaufzeit &gt; 1 Jahr)</li>
+<li>Darlehensverbindlichkeiten (Erfüllungsbetrag)</li>
+<li>Rückstellungen (vernünftige kaufmännische Beurteilung)</li>
+</ul>
+</div>
+<div class="card" style="border-top:3px solid var(--c3);">
+<h3 style="color:var(--c3)">Bewertungsstetigkeit</h3>
+<div class="formula green">§ 252 (1) Ziff. 6 HGB</div>
+<p class="desc">Die einmal gewählte Bewertungsmethode muss beibehalten werden. Vergleichbarkeit mehrerer Jahresabschlüsse hintereinander. Methodenwechsel nur in Ausnahmefällen.</p>
+<div class="sep"></div>
+<p class="desc"><strong>Wichtig:</strong> Kein Wechsel z.B. von degressiver zu linearer AfA nur wegen niedrigem Jahresüberschuss (→ Verstoß gegen § 252 (1) Ziff. 6 HGB).</p>
+</div>
+</div>
+</div>
+
+<div id="p-faelle" class="sec">
+<div class="sec-title">Fallbeispiele Eyelook AG</div>
+<p class="sec-sub">Prüfe, ob die Bewertungsplanungen mit den HGB-Grundsätzen vereinbar sind.</p>
+<div class="card">
+<table class="kz-table">
+<thead><tr><th style="width:35%">Fall</th><th style="width:12%">§</th><th style="width:20%">Bewertung</th><th>Begründung</th></tr></thead>
+<tbody>
+<tr><td>Vorräte, die für 12.000 € angeschafft wurden, sollen wegen gestiegener Preise mit 18.000 € angesetzt werden.</td><td class="mono">§ 253</td><td><span class="badge b-verbot">VERBOTEN</span></td><td style="font-size:12px;color:var(--ink2);">Anschaffungswertprinzip: max. Anschaffungskosten ansetzbar. Kein Ausweis nicht realisierter Gewinne.</td></tr>
+<tr><td>Wegen niedrigem JÜ wechselt Eyelook von degressiver zu linearer AfA-Methode bei allen Vermögensgegenständen.</td><td class="mono">§ 252 (1) Ziff. 6</td><td><span class="badge b-verbot">VERBOTEN</span></td><td style="font-size:12px;color:var(--ink2);">Prinzip der Bewertungsstetigkeit: einmal gewählte Methode muss beibehalten werden.</td></tr>
+<tr><td>Vorauszahlung des Mieters im Dezember (für nächstes Jahr) wird noch dem alten Jahr zugerechnet.</td><td class="mono">§ 252 (1) Ziff. 5</td><td><span class="badge b-verbot">VERBOTEN</span></td><td style="font-size:12px;color:var(--ink2);">Periodengerechtigkeit: Erträge gehören ins Jahr ihrer wirtschaftlichen Entstehung.</td></tr>
+<tr><td>Beteiligungsaktien der Versace-AG (im UV) sollen wegen Kurssteigerung von 25 auf 60 € deutlich höher angesetzt werden.</td><td class="mono">§ 252 (1) Ziff. 4</td><td><span class="badge b-verbot">VERBOTEN</span></td><td style="font-size:12px;color:var(--ink2);">Realisationsprinzip: Nicht realisierte Gewinne dürfen nicht ausgewiesen werden. Vorsichtsprinzip.</td></tr>
+<tr><td>Eyelook hat Vertrag über 380.000 Bundeswehrsonnenbrillen zu 40 €/St. — wegen gestiegener Rohstoffpreise droht Verlust.</td><td class="mono">§ 252 (1) Ziff. 4 + § 253 (3)</td><td><span class="badge b-pflicht">PFLICHT</span></td><td style="font-size:12px;color:var(--ink2);">Imparitätsprinzip: Drohende Verluste müssen ausgewiesen werden.</td></tr>
+<tr><td>Vorräte an Kunststoffarben (AHK 2 Mio. €): Weltmarktpreis für Textilfarben ist um 50 % gesunken.</td><td class="mono">§ 252 (1) Ziff. 4 + § 253 (4)</td><td><span class="badge b-pflicht">PFLICHT</span></td><td style="font-size:12px;color:var(--ink2);">Strenges Niederstwertprinzip (UV): Muss auf den niedrigeren Tageswert abgeschrieben werden.</td></tr>
+<tr><td>Fremdwährungsverbindlichkeit (Lasern aus Japan, 120.000 Yen): Kurs am 31.12 ergibt 82.000 € statt 80.000 €.</td><td class="mono">§ 253 (1)</td><td><span class="badge b-pflicht">PFLICHT</span></td><td style="font-size:12px;color:var(--ink2);">Höchstwertprinzip: Der höhere Wert (82.000 €) ist anzusetzen. Vorsichtsprinzip auf der Passivseite.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div id="p-uebersicht" class="sec">
+<div class="sec-title">Übersicht — Welche Bilanzposition, welches Prinzip?</div>
+<p class="sec-sub">Schnellübersicht für die Prüfung.</p>
+<div class="card-grid">
+<div class="card">
+<h3 style="color:var(--c2);margin-bottom:.75rem;">Aktivseite — Vermögen</h3>
+<table class="kz-table">
+<thead><tr><th>Position</th><th>Prinzip</th><th>§</th></tr></thead>
+<tbody>
+<tr><td>Bewegl. Anlagevermögen</td><td><span class="badge b-mittel">Gemildertes NWP</span></td><td class="mono">§ 253 (3)</td></tr>
+<tr><td>Grundstücke</td><td><span class="badge b-mittel">Gemildertes NWP</span></td><td class="mono">§ 253 (3)</td></tr>
+<tr><td>Finanzanlagen (Wertpapiere AV)</td><td><span class="badge b-mittel">Gemildertes NWP</span></td><td class="mono">§ 253 (3)</td></tr>
+<tr><td>Fertigerzeugnisse / Vorräte</td><td><span class="badge b-schlecht">Strenges NWP</span></td><td class="mono">§ 253 (4)</td></tr>
+<tr><td>Wertpapiere des UV</td><td><span class="badge b-schlecht">Strenges NWP</span></td><td class="mono">§ 253 (4)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h3 style="color:var(--c5);margin-bottom:.75rem;">Passivseite — Schulden</h3>
+<table class="kz-table">
+<thead><tr><th>Position</th><th>Prinzip</th><th>§</th></tr></thead>
+<tbody>
+<tr><td>Darlehensverbindlichkeiten</td><td><span class="badge b-schlecht">Höchstwertprinzip</span></td><td class="mono">§ 253 (1)</td></tr>
+<tr><td>FW-Verbindlichkeiten &gt; 1 J.</td><td><span class="badge b-schlecht">Höchstwertprinzip</span></td><td class="mono">§ 253 (1)</td></tr>
+<tr><td>FW-Verbindlichkeiten ≤ 1 J.</td><td><span class="badge b-wahlrecht">Devisenkassamittelkurs</span></td><td class="mono">§ 256a</td></tr>
+<tr><td>Rückstellungen</td><td><span class="badge b-schlecht">Höchstwertprinzip</span></td><td class="mono">§ 253 (1)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h3 style="color:var(--c1);margin-bottom:.75rem;">Wichtige §§ auf einen Blick</h3>
+<table class="kz-table">
+<thead><tr><th>§</th><th>Inhalt</th></tr></thead>
+<tbody>
+<tr><td class="mono">§ 252 (1) Ziff. 4</td><td style="font-size:12px;">Realisations- und Imparitätsprinzip</td></tr>
+<tr><td class="mono">§ 252 (1) Ziff. 5</td><td style="font-size:12px;">Periodengerechte Erfolgsermittlung</td></tr>
+<tr><td class="mono">§ 252 (1) Ziff. 6</td><td style="font-size:12px;">Bewertungsstetigkeit</td></tr>
+<tr><td class="mono">§ 253 (1)</td><td style="font-size:12px;">Zugangs- und Folgebewertung (max. AHK; Verbindlichkeiten: Erfüllungsbetrag)</td></tr>
+<tr><td class="mono">§ 253 (3)</td><td style="font-size:12px;">Planmäßige + außerplanmäßige Abschreibung AV</td></tr>
+<tr><td class="mono">§ 253 (4)</td><td style="font-size:12px;">Außerplanmäßige Abschreibung UV (strenges NWP)</td></tr>
+<tr><td class="mono">§ 253 (5)</td><td style="font-size:12px;">Wertaufholungsgebot</td></tr>
+<tr><td class="mono">§ 255 (1)</td><td style="font-size:12px;">Anschaffungskosten</td></tr>
+<tr><td class="mono">§ 255 (2)</td><td style="font-size:12px;">Herstellungskosten</td></tr>
+<tr><td class="mono">§ 256a</td><td style="font-size:12px;">Fremdwährungsverbindlichkeiten ≤ 1 Jahr</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+`;}
+
+/* ══ ANLAGE ══ */
+function contentAnlage(){return`
+<div id="a-theorie" class="sec active">
+<div class="sec-title">Bewegliches Anlagevermögen</div>
+<p class="sec-sub">Zugangsbewertung zu AHK — Folgebewertung mit planmäßiger Abschreibung und ggf. außerplanmäßiger Abschreibung/Zuschreibung.</p>
+<div class="card-grid">
+<div class="card" style="border-top:3px solid var(--c2);">
+<h3 style="color:var(--c2)">Zugangsbewertung — Anschaffungskosten</h3>
+<span class="badge b-verbot" style="margin-bottom:.65rem;display:inline-block;">Kein Wahlrecht!</span>
+<div class="formula blue">Anschaffungspreis<br>+ Anschaffungsnebenkosten<br>− Anschaffungspreisminderungen (z.B. Skonto, Rabatt)<br>= Anschaffungskosten</div>
+<div class="sep"></div>
+<h4>Wichtige Regeln</h4>
+<ul style="font-size:12px;line-height:1.9;padding-left:1.1rem;color:var(--ink2);">
+<li><strong>USt ist KEINE AHK</strong> — durchlaufender Posten</li>
+<li>Nebenkosten: Montage, Transport, Zulassung, Zölle</li>
+<li>Finanzierungskosten sind KEINE Nebenkosten</li>
+<li>Abschreibung beginnt mit <strong>Betriebsbereitschaft</strong>, nicht Kauf</li>
+<li>Monatsanteilig abschreiben</li>
+</ul>
+</div>
+<div class="card" style="border-top:3px solid var(--c3);">
+<h3 style="color:var(--c3)">Planmäßige Abschreibung</h3>
+<span class="badge b-pflicht" style="margin-bottom:.65rem;display:inline-block;">Pflicht! § 253 (3) HGB</span>
+<div class="formula green">AHK / Nutzungsdauer (in Jahren) = Abschreibung p.a.</div>
+<p class="desc">Linearer Abschreibungsverlauf. Abschreibung beginnt im Monat der Betriebsbereitschaft.</p>
+<div class="sep"></div>
+<h4>Formel Jahr 1</h4>
+<div class="formula green">AHK − (Abschr. p.a. × Monate ab betriebsbereit / 12)</div>
+<h4 style="margin-top:.65rem;">Formel letztes Jahr</h4>
+<div class="formula green">Bilanzansatz Vorjahr − (Abschr. p.a. × Monate Jan. bis betriebsbereit / 12)</div>
+</div>
+<div class="card" style="border-top:3px solid var(--c5);">
+<h3 style="color:var(--c5)">Außerplanmäßige Abschreibung</h3>
+<div style="display:flex;gap:8px;margin-bottom:.65rem;flex-wrap:wrap;">
+<span class="badge b-pflicht">Dauernde Wertminderung: Pflicht</span>
+<span class="badge b-verbot">Vorübergehende: Verboten</span>
+</div>
+<p class="desc">Bei dauernder Wertminderung (z.B. erheblicher Sachschaden): Abschreibung auf den niedrigeren Zeitwert am Bilanzstichtag. § 253 (3) HGB.</p>
+<div class="formula red">Bilanzansatz − außerplanmäßige Abschreibung = neuer niedrigerer Wert</div>
+<div class="sep"></div>
+<p class="desc">Nach der außerplanmäßigen Abschreibung: neue Rest-Nutzungsdauer bestimmen → neue planmäßige Abschreibung berechnen.</p>
+</div>
+<div class="card" style="border-top:3px solid var(--c1);">
+<h3 style="color:var(--c1)">Zuschreibung — Wertaufholung</h3>
+<span class="badge b-pflicht" style="margin-bottom:.65rem;display:inline-block;">Pflicht! § 253 (5) HGB</span>
+<p class="desc">Wenn die Gründe für den niedrigeren Wertansatz nicht mehr bestehen: Zuschreibung erforderlich. Max. bis zu den <strong>fortgeführten Anschaffungskosten</strong>!</p>
+<div class="formula">Zuschreibung = max. (fortgeführte AHK − aktueller Buchwert)</div>
+<div class="sep"></div>
+<h4>Fortgeführte AHK = Wert ohne außerplanmäßige Abschreibung</h4>
+<p class="desc">Auswirkung: Abschreibung = Aufwand (Gewinnminderung), Zuschreibung = Ertrag (Gewinnerhöhung)</p>
+</div>
+</div>
+</div>
+
+<div id="a-ahk" class="sec">
+<div class="sec-title">Anschaffungskosten-Rechner</div>
+<p class="sec-sub">Berechne die Anschaffungskosten und den Bilanzansatz am Ende des Anschaffungsjahres.</p>
+<div class="card" style="max-width:680px;">
+<h3 style="margin-bottom:1rem;">Eingabe</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:1.25rem;">
+<div><div class="input-label">Kaufpreis (brutto inkl. USt.)</div><input type="number" id="ahk_kp" value="60714.29" step="0.01" oninput="calcAHK()"></div>
+<div><div class="input-label">USt-Satz (%)</div><input type="number" id="ahk_ust" value="19" oninput="calcAHK()"></div>
+<div><div class="input-label">Skonto (%)</div><input type="number" id="ahk_skonto" value="2" oninput="calcAHK()"></div>
+<div><div class="input-label">Nebenkosten (netto, €)</div><input type="number" id="ahk_nk" value="0" oninput="calcAHK()"></div>
+<div><div class="input-label">Nutzungsdauer (Jahre)</div><input type="number" id="ahk_nd" value="5" oninput="calcAHK()"></div>
+<div><div class="input-label">Betriebsbereit ab Monat</div><input type="number" id="ahk_monat" value="7" min="1" max="12" oninput="calcAHK()"></div>
+</div>
+<div id="ahk-result"></div>
+</div>
+</div>
+
+<div id="a-abschreibung" class="sec">
+<div class="sec-title">Abschreibungsrechner</div>
+<p class="sec-sub">Planmäßige Abschreibung, außerplanmäßige Abschreibung und Zuschreibung berechnen.</p>
+<div class="card" style="max-width:680px;">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:1.25rem;">
+<div><div class="input-label">Anschaffungskosten (€)</div><input type="number" id="abs_ahk" value="50000" oninput="calcAbschreibung()"></div>
+<div><div class="input-label">Nutzungsdauer (Jahre)</div><input type="number" id="abs_nd" value="5" oninput="calcAbschreibung()"></div>
+<div><div class="input-label">Betriebsbereit ab Monat (Jahr 1)</div><input type="number" id="abs_monat" value="7" min="1" max="12" oninput="calcAbschreibung()"></div>
+<div><div class="input-label">Außerplanm. Abschr. in Jahr</div><input type="number" id="abs_apajahr" value="3" oninput="calcAbschreibung()"></div>
+<div><div class="input-label">Wert nach außerplanm. Abschr. (€)</div><input type="number" id="abs_apaval" value="16000" oninput="calcAbschreibung()"></div>
+</div>
+<div id="abs-result"></div>
+</div>
+</div>
+
+<div id="a-faelle" class="sec">
+<div class="sec-title">Fallbeispiel — Terminalserver Eyelook AG</div>
+<p class="sec-sub">Vollständige Lösung aus dem Unterricht.</p>
+<div class="card">
+<h3 style="margin-bottom:.75rem;">Sachverhalt</h3>
+<p class="desc">Am 1. März Jahr 1 wurde ein Terminalserver zum Kaufpreis von 60.714,29 € inkl. USt erworben. Betriebsbereit ab 10. Juli. Nutzungsdauer 5 Jahre. Zahlung unter Abzug von 2% Skonto.</p>
+</div>
+<div class="card-grid">
+<div class="card">
+<h4>Berechnung Anschaffungskosten</h4>
+<table class="result-table">
+<tr><td>Kaufpreis brutto</td><td>60.714,29 €</td></tr>
+<tr><td>÷ 1,19 (ohne USt)</td><td>51.020,41 €</td></tr>
+<tr><td>− 2% Skonto</td><td>1.020,41 €</td></tr>
+<tr><td style="font-weight:700;">= Anschaffungskosten</td><td style="font-weight:700;color:var(--c1);">50.000,00 €</td></tr>
+</table>
+</div>
+<div class="card">
+<h4>Bilanzansatz 31.12. Jahr 1</h4>
+<table class="result-table">
+<tr><td>Anschaffungskosten</td><td>50.000,00 €</td></tr>
+<tr><td>− Abschr. 20% p.a. / 6 Monate (Jul–Dez)</td><td>5.000,00 €</td></tr>
+<tr><td style="font-weight:700;">= Bilanzansatz 31.12. Jahr 1</td><td style="font-weight:700;color:var(--c1);">45.000,00 €</td></tr>
+</table>
+<p class="desc" style="margin-top:.5rem;">Kein Wahlrecht — auch bei Gewinnmaximierung: 45.000 €</p>
+<div class="formula">Buchungssatz: Abschr. auf Sachanlagen 5.000 an Techn. Anlagen 5.000</div>
+</div>
+<div class="card">
+<h4>Abschreibungsverlauf bis Jahr 3 (mit außerplanm. Abschr.)</h4>
+<table class="result-table">
+<tr><td>AHK Jahr 1</td><td>50.000 €</td></tr>
+<tr><td>− planm. Abschr. Jahr 1 (6 Mon.)</td><td>5.000 €</td></tr>
+<tr><td>= Bilanzansatz 31.12. Jahr 1</td><td>45.000 €</td></tr>
+<tr><td>− planm. Abschr. Jahr 2</td><td>10.000 €</td></tr>
+<tr><td>= Bilanzansatz 31.12. Jahr 2</td><td>35.000 €</td></tr>
+<tr><td>− planm. Abschr. Jahr 3</td><td>10.000 €</td></tr>
+<tr><td>− außerplanm. Abschr. Jahr 3 (Schaden)</td><td>9.000 €</td></tr>
+<tr><td style="font-weight:700;">= Bilanzansatz 31.12. Jahr 3</td><td style="font-weight:700;color:var(--c5);">16.000 €</td></tr>
+</table>
+<p class="desc" style="margin-top:.5rem;">Fortgeführte AHK wären 25.000 € (ohne außerplanm. Abschr.)</p>
+</div>
+<div class="card">
+<h4>Jahre 4–6 nach Neubewertung</h4>
+<p class="desc" style="margin-bottom:.5rem;">Rest-Nutzungsdauer: 2,5 Jahre → neue planm. Abschr.: 16.000 / 2,5 = <strong>6.400 € p.a.</strong></p>
+<table class="result-table">
+<tr><td>Bilanzansatz 31.12. Jahr 3</td><td>16.000 €</td></tr>
+<tr><td>− planm. Abschr. Jahr 4</td><td>6.400 €</td></tr>
+<tr><td>= Bilanzansatz 31.12. Jahr 4</td><td>9.600 €</td></tr>
+<tr><td>− planm. Abschr. Jahr 5</td><td>6.400 €</td></tr>
+<tr><td>= Bilanzansatz 31.12. Jahr 5</td><td>3.200 €</td></tr>
+<tr><td>− planm. Abschr. Jahr 6</td><td>3.200 €</td></tr>
+<tr><td style="font-weight:700;">= Bilanzansatz 31.12. Jahr 6</td><td style="font-weight:700;">0 €</td></tr>
+</table>
+</div>
+<div class="card">
+<h4>Zuschreibung Jahr 4 (Wert steigt auf 18.000 €)</h4>
+<p class="desc" style="margin-bottom:.5rem;">Fortgeführte AHK Jahr 4 wären: 15.000 € → Zuschreibung max. bis 15.000 €</p>
+<table class="result-table">
+<tr><td>Bilanzansatz 31.12. Jahr 3</td><td>16.000 €</td></tr>
+<tr><td>− planm. Abschr. Jahr 4</td><td>6.400 €</td></tr>
+<tr><td>+ Zuschreibung Jahr 4</td><td>5.400 €</td></tr>
+<tr><td style="font-weight:700;">= Bilanzansatz 31.12. Jahr 4</td><td style="font-weight:700;color:var(--c3);">15.000 €</td></tr>
+</table>
+<p class="desc" style="margin-top:.5rem;">Abschr. 6.400 = Aufwand | Zuschreibung 5.400 = Ertrag → Ergebnisverschlechterung 1.000 €</p>
+</div>
+</div>
+</div>
+`;}
+
+/* ══ FINANZANLAGEN ══ */
+function contentFinanz(){return`
+<div id="f-theorie" class="sec active">
+<div class="sec-title">Finanzanlagen — Bewertung</div>
+<p class="sec-sub">Finanzanlagen (z.B. Beteiligungen, Wertpapiere des AV) werden nie planmäßig abgeschrieben — kein Wertverzehr durch Zeitablauf.</p>
+<div class="card-grid">
+<div class="card" style="border-top:3px solid var(--c2);">
+<h3 style="color:var(--c2)">Zugangsbewertung</h3>
+<span class="badge b-verbot" style="display:inline-block;margin-bottom:.65rem;">Kein Wahlrecht — zu AHK</span>
+<div class="formula blue">Zugangsbewertung = Anschaffungskosten (§ 253 (1), § 255 (1) HGB)</div>
+<p class="desc">Keine planmäßige Abschreibung, da Wertpapiere keiner zeitlichen Abnutzung unterliegen.</p>
+</div>
+<div class="card" style="border-top:3px solid var(--c4);">
+<h3 style="color:var(--c4)">Außerplanmäßige Abschreibung</h3>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.65rem;">
+<span class="badge b-pflicht">Dauernde Wertminderung: Pflicht</span>
+<span class="badge b-wahlrecht">Vorübergehende: Wahlrecht!</span>
+</div>
+<p class="desc">Das ist der zentrale Unterschied zum beweglichen AV! Bei Finanzanlagen gilt das <strong>gemilderte Niederstwertprinzip</strong> — bei vorübergehender Wertminderung besteht ein Abschreibungswahlrecht.</p>
+<div class="formula amber">Dauernde Wertminderung → Pflicht (§ 253 (3) HGB)<br>Vorübergehende Wertminderung → Wahlrecht (§ 253 (3) S. 6 HGB)</div>
+</div>
+<div class="card" style="border-top:3px solid var(--c3);">
+<h3 style="color:var(--c3)">Zuschreibung — Wertaufholung</h3>
+<span class="badge b-pflicht" style="display:inline-block;margin-bottom:.65rem;">Pflicht wenn Gründe entfallen (§ 253 (5))</span>
+<p class="desc">Wenn Gründe für niedrigeren Wertansatz nicht mehr bestehen → Zuschreibung bis max. AHK (es gibt keine fortgeführten AHK bei Finanzanlagen!)</p>
+<div class="formula green">Zuschreibung = max. bis Anschaffungskosten</div>
+<div class="sep"></div>
+<h4>Gewinnminimierung vs. Gewinnmaximierung</h4>
+<ul style="font-size:12px;line-height:1.9;padding-left:1.1rem;color:var(--ink2);">
+<li><strong>Gewinnminimierung:</strong> Wahlrecht ausüben → außerplanm. Abschr. bei vorübergehender Wertminderung</li>
+<li><strong>Gewinnmaximierung:</strong> Wahlrecht NICHT ausüben → weiter mit AHK ansetzen</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div id="f-faelle" class="sec">
+<div class="sec-title">Fallbeispiel Eyelook AG — Xerus-AG Aktien</div>
+<p class="sec-sub">Vollständige Lösung aus dem Unterricht.</p>
+<div class="card">
+<h3 style="margin-bottom:.5rem;">Sachverhalt</h3>
+<p class="desc">Am 10.4. Jahr 1: 15.000 Aktien der Xerus AG zu 12,50 €/Stück (langfristige Anlage). 31.12. Jahr 1: Kurs 11,00 €. Beginn Jahr 2: Kurs 13,50 €. 31.12. Jahr 2: Kurs 12,00 €.</p>
+</div>
+<div class="card-grid">
+<div class="card">
+<h4>Zugangsbewertung</h4>
+<table class="result-table">
+<tr><td>15.000 Aktien × 12,50 €</td><td>187.500 €</td></tr>
+<tr><td style="font-weight:700;">= Anschaffungskosten</td><td style="font-weight:700;color:var(--c1);">187.500 €</td></tr>
+</table>
+<div class="formula">Buchungssatz: Wertpapiere AV 187.500 an Bank 187.500</div>
+<p class="desc" style="margin-top:.5rem;">Bilanzposten: Finanzanlagevermögen (§§ 253(3), gemildertes NWP)</p>
+</div>
+<div class="card">
+<h4>31.12. Jahr 1 — Art der Wertminderung?</h4>
+<p class="desc" style="margin-bottom:.5rem;">Kurs fiel von 12,50 € auf 11,00 €. Zu Beginn Jahr 2 stieg er auf 13,50 €.</p>
+<p class="desc"><strong>→ Vorübergehende Wertminderung!</strong> (Gemildertes NWP → Wahlrecht)</p>
+<div class="sep"></div>
+<p class="desc"><strong>Bilanzansatz möglich:</strong></p>
+<p class="desc">15.000 × 12,50 = 187.500 € (AHK) oder 15.000 × 11,00 = 165.000 €</p>
+</div>
+<div class="card">
+<h4>Gewinnminimierung — Jahr 1</h4>
+<table class="result-table">
+<tr><td>Anschaffungskosten</td><td>187.500 €</td></tr>
+<tr><td>− Außerplanm. Abschr.</td><td>22.500 €</td></tr>
+<tr><td style="font-weight:700;">= Bilanzansatz</td><td style="font-weight:700;color:var(--c5);">165.000 €</td></tr>
+</table>
+<div class="formula">Buchungssatz: Abschr. auf Finanzanlagen 22.500 an Wertpapiere AV 22.500</div>
+</div>
+<div class="card">
+<h4>Gewinnmaximierung — Jahr 1</h4>
+<table class="result-table">
+<tr><td>Anschaffungskosten</td><td>187.500 €</td></tr>
+<tr><td>− Abschreibung</td><td>0 €</td></tr>
+<tr><td style="font-weight:700;">= Bilanzansatz</td><td style="font-weight:700;color:var(--c3);">187.500 €</td></tr>
+</table>
+<p class="desc">Keine Buchung notwendig. Wahlrecht nicht ausgeübt.</p>
+</div>
+<div class="card">
+<h4>Jahr 2 — Kurs 12,00 €: Gewinnminimierung</h4>
+<p class="desc" style="margin-bottom:.5rem;">Gründe für niedrigeren Wertansatz bestehen nicht mehr (Kurs gestiegen) → § 253 (5) HGB: Zuschreibung <strong>Pflicht!</strong></p>
+<table class="result-table">
+<tr><td>Bilanzansatz 31.12. Jahr 2</td><td>180.000 € (15.000 × 12,00)</td></tr>
+<tr><td>+ Zuschreibung</td><td>15.000 € (von 165 auf 180 Tsd.)</td></tr>
+</table>
+<div class="formula">Buchungssatz: Wertpapiere AV 15.000 an Erträge aus Werterhöhungen 15.000</div>
+<p class="desc" style="margin-top:.5rem;">Gewinnerhöhung um 15.000 €</p>
+</div>
+<div class="card">
+<h4>Jahr 2 — Kurs 12,00 €: Gewinnmaximierung</h4>
+<p class="desc" style="margin-bottom:.5rem;">Bilanzansatz Jahr 1 bei Gewinnmax.: 187.500 € (AHK). AHK können beibehalten werden.</p>
+<table class="result-table">
+<tr><td style="font-weight:700;">Bilanzansatz 31.12. Jahr 2</td><td style="font-weight:700;color:var(--c3);">187.500 €</td></tr>
+</table>
+<p class="desc">Keine Buchung notwendig (kein Wechsel nötig, da AHK zulässig).</p>
+</div>
+</div>
+</div>
+
+<div id="f-entscheidung" class="sec">
+<div class="sec-title">Entscheidungsbaum — Finanzanlagen Folgebewertung</div>
+<p class="sec-sub">Schritt für Schritt zum richtigen Bilanzansatz.</p>
+<div class="card" style="max-width:700px;">
+<div class="tree">
+<div class="tree-node root"><div class="tree-label">Start</div>Bilanzstichtag 31.12. — Finanzanlage bewerten</div>
+<div style="padding-left:1.5rem;font-size:12px;color:var(--ink3);">↓</div>
+<div class="tree-node question"><div class="tree-label">Frage 1</div>Hat eine Wertminderung stattgefunden? (Börsenwert &lt; Buchwert?)</div>
+<div class="tree-branch" style="padding-left:1.5rem;">
+<div>
+<div style="font-size:11px;color:var(--c3);font-weight:600;margin-bottom:5px;">NEIN</div>
+<div class="tree-node result-ok"><div class="tree-label">Ergebnis</div>Weiter mit bisherigem Buchwert (max. AHK). Keine Buchung.</div>
+</div>
+<div>
+<div style="font-size:11px;color:var(--c5);font-weight:600;margin-bottom:5px;">JA</div>
+<div class="tree-node question"><div class="tree-label">Frage 2</div>Ist die Wertminderung dauerhaft oder vorübergehend?</div>
+<div class="tree-branch" style="margin-top:8px;">
+<div>
+<div style="font-size:11px;color:var(--c5);font-weight:600;margin-bottom:5px;">DAUERHAFT</div>
+<div class="tree-node result-no"><div class="tree-label">Pflicht!</div>Außerplanmäßige Abschreibung auf den niedrigeren Zeitwert. § 253 (3) HGB.</div>
+</div>
+<div>
+<div style="font-size:11px;color:var(--c4);font-weight:600;margin-bottom:5px;">VORÜBERGEHEND</div>
+<div class="tree-node result-warn"><div class="tree-label">Wahlrecht!</div>Außerplanm. Abschr. möglich (Gewinnminimierung) oder beibehalten (Gewinnmaximierung). Gemildertes NWP.</div>
+</div>
+</div>
+</div>
+</div>
+<div style="padding-left:1.5rem;font-size:12px;color:var(--ink3);">↓ Im Folgejahr:</div>
+<div class="tree-node question"><div class="tree-label">Frage 3</div>Bestehen die Gründe für den niedrigeren Wertansatz nicht mehr?</div>
+<div class="tree-branch" style="padding-left:1.5rem;">
+<div>
+<div style="font-size:11px;color:var(--c5);font-weight:600;margin-bottom:5px;">NOCH VORHANDEN</div>
+<div class="tree-node result-warn"><div class="tree-label">Beibehaltung</div>Niedrigerer Wert weiter beibehalten.</div>
+</div>
+<div>
+<div style="font-size:11px;color:var(--c3);font-weight:600;margin-bottom:5px;">ENTFALLEN</div>
+<div class="tree-node result-ok"><div class="tree-label">Pflicht! § 253 (5)</div>Zuschreibung bis max. Anschaffungskosten. Kein Wertansatz über AHK!</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+`;}
+
+/* ══ ERZEUGNISSE ══ */
+function contentErzeugnisse(){return`
+<div id="e-theorie" class="sec active">
+<div class="sec-title">Fertige & unfertige Erzeugnisse</div>
+<p class="sec-sub">Umlaufvermögen — kein Wertverzehr durch Zeitablauf → keine planmäßige Abschreibung. Bewertung zu Herstellungskosten (Ober- und Untergrenze).</p>
+<div class="card-grid">
+<div class="card" style="border-top:3px solid var(--c4);">
+<h3 style="color:var(--c4)">Herstellungskosten — Berechnung</h3>
+<div class="formula amber">Fertigungsmaterial (FM)<br>+ Materialgemeinkosten (MGK in %)<br>+ Fertigungslöhne (FL)<br>+ Fertigungsgemeinkosten (FGK in %)<br>= Herstellkosten (HK) → UNTERGRENZE<br>+ allg. Verwaltungsgemeinkosten (VerwGK) — Wahlrecht<br>= max. Herstellungskosten → OBERGRENZE<br>+ Vertriebskosten — NICHT einbeziehbar!<br>= Selbstkosten (SK)</div>
+<div class="sep"></div>
+<h4>Wichtige Regeln</h4>
+<ul style="font-size:12px;line-height:1.9;padding-left:1.1rem;color:var(--ink2);">
+<li>Forschungskosten dürfen NICHT einbezogen werden</li>
+<li>Vertriebskosten dürfen NICHT einbezogen werden</li>
+<li>VerwGK = Wahlrecht (→ Bewertungsspielraum)</li>
+<li>Fremdkapitalzinsen für Herstellungszeit = Wahlrecht</li>
+</ul>
+</div>
+<div class="card" style="border-top:3px solid var(--c5);">
+<h3 style="color:var(--c5)">Außerplanmäßige Abschreibung — Strenges NWP</h3>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.65rem;">
+<span class="badge b-pflicht">Dauernde Wertminderung: Pflicht</span>
+<span class="badge b-pflicht">Vorübergehende: AUCH Pflicht!</span>
+</div>
+<div class="formula red">§ 253 (4) HGB — Strenges Niederstwertprinzip!<br>Bei jeder Wertminderung muss abgeschrieben werden.</div>
+<div class="sep"></div>
+<h4>Tageswert &gt; Herstellungskosten (Normalfall)</h4>
+<p class="desc">→ Bewertungswahlrecht zwischen Unter- und Obergrenze der HK (je nach Bilanzzielsetzung)</p>
+<div class="sep"></div>
+<h4>Tageswert &lt; Herstellungskosten-Untergrenze</h4>
+<p class="desc">→ Kein Wahlrecht! Auf den Tageswert abschreiben. Tageswert = Wertobergrenze.</p>
+</div>
+<div class="card" style="border-top:3px solid var(--c1);">
+<h3 style="color:var(--c1)">Bilanzzielsetzung und Wertansatz</h3>
+<table class="kz-table">
+<thead><tr><th>Situation</th><th>Gewinnmaximierung</th><th>Gewinnminimierung</th></tr></thead>
+<tbody>
+<tr><td style="font-size:12px;">Tageswert &gt; Obergrenze</td><td style="font-size:12px;"><span class="badge b-gut">Wertobergrenze</span></td><td style="font-size:12px;"><span class="badge b-schlecht">Wertuntergrenze</span></td></tr>
+<tr><td style="font-size:12px;">Untergrenze &lt; Tageswert &lt; Obergrenze</td><td style="font-size:12px;"><span class="badge b-wahlrecht">Tageswert (max.)</span></td><td style="font-size:12px;"><span class="badge b-schlecht">Wertuntergrenze</span></td></tr>
+<tr><td style="font-size:12px;">Tageswert &lt; Untergrenze</td><td style="font-size:12px;"><span class="badge b-schlecht">Tageswert (Pflicht)</span></td><td style="font-size:12px;"><span class="badge b-schlecht">Tageswert (Pflicht)</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<div id="e-rechner" class="sec">
+<div class="sec-title">Herstellungskosten-Rechner</div>
+<p class="sec-sub">Berechne Unter- und Obergrenze der Herstellungskosten und den Bilanzansatz.</p>
+<div class="card" style="max-width:680px;">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:1.25rem;">
+<div><div class="input-label">Fertigungsmaterial je Stück (€)</div><input type="number" id="hk_fm" value="25" oninput="calcHK()"></div>
+<div><div class="input-label">Materialgemeinkosten (%)</div><input type="number" id="hk_mgkz" value="60" oninput="calcHK()"></div>
+<div><div class="input-label">Fertigungslöhne je Stück (€)</div><input type="number" id="hk_fl" value="40" oninput="calcHK()"></div>
+<div><div class="input-label">Fertigungsgemeinkosten (%)</div><input type="number" id="hk_fgkz" value="100" oninput="calcHK()"></div>
+<div><div class="input-label">Verwaltungsgemeinkosten (%)</div><input type="number" id="hk_vwgkz" value="20" oninput="calcHK()"></div>
+<div><div class="input-label">Vertriebsgemeinkosten (%)</div><input type="number" id="hk_vtgkz" value="5" oninput="calcHK()"></div>
+<div><div class="input-label">Stückzahl auf Lager</div><input type="number" id="hk_stueck" value="2500" oninput="calcHK()"></div>
+<div><div class="input-label">Tageswert je Stück (€)</div><input type="number" id="hk_tv" value="200" oninput="calcHK()"></div>
+</div>
+<div id="hk-result"></div>
+</div>
+</div>
+
+<div id="e-faelle" class="sec">
+<div class="sec-title">Fallbeispiel — Sonnenbrillen Eyelook AG</div>
+<p class="sec-sub">Vollständige Lösung aus dem Unterricht.</p>
+<div class="card">
+<p class="desc">Am 31.12. sind 2.500 Sonnenbrillen auf Lager. VK-Preis 200 € zzgl. 19% USt. FM 25 €, FL 40 €, MGK 60%, FGK 100%, VerwGK 20%, VertrGK 5%.</p>
+</div>
+<div class="card-grid">
+<div class="card">
+<h4>Herstellungskosten je Stück</h4>
+<table class="result-table">
+<tr><td>FM</td><td>25,00 €</td></tr>
+<tr><td>+ MGK (60% von FM)</td><td>15,00 €</td></tr>
+<tr><td>+ FL</td><td>40,00 €</td></tr>
+<tr><td>+ FGK (100% von FL)</td><td>40,00 €</td></tr>
+<tr><td style="font-weight:700;">= Herstellkosten (Untergrenze)</td><td style="font-weight:700;color:var(--c5);">120,00 €</td></tr>
+<tr><td>+ VerwGK (20% von FL)</td><td>24,00 €</td></tr>
+<tr><td style="font-weight:700;">= max. HK (Obergrenze)</td><td style="font-weight:700;color:var(--c4);">144,00 €</td></tr>
+<tr><td>+ VertrGK (nicht einbeziehbar)</td><td>6,00 €</td></tr>
+<tr><td>= Selbstkosten</td><td>150,00 €</td></tr>
+</table>
+</div>
+<div class="card">
+<h4>Bilanzansatz 31.12.</h4>
+<table class="kz-table">
+<thead><tr><th>Zielsetzung</th><th>Wert/Stück</th><th>Gesamt (2.500 St.)</th></tr></thead>
+<tbody>
+<tr><td>Gewinnminimierung</td><td style="color:var(--c5);font-weight:700;">120,00 € (Untergrenze)</td><td style="font-weight:700;">300.000 €</td></tr>
+<tr><td>Gewinnmaximierung</td><td style="color:var(--c3);font-weight:700;">144,00 € (Obergrenze)</td><td style="font-weight:700;">360.000 €</td></tr>
+</tbody>
+</table>
+<div class="sep"></div>
+<table class="result-table">
+<tr><td>Gewinngestaltungsspielraum</td><td style="font-weight:700;color:var(--c1);">60.000 €</td></tr>
+</table>
+<p class="desc" style="margin-top:.5rem;">Merke: HK = eindeutiger Wert für FM + MGK + FL + FGK</p>
+</div>
+</div>
+</div>
+`;}
+
+/* ══ FREMDWÄHRUNG ══ */
+function contentFremdwaehrung(){return`
+<div id="fw-theorie" class="sec active">
+<div class="sec-title">Fremdwährungsverbindlichkeiten</div>
+<p class="sec-sub">Der entscheidende Parameter ist die Restlaufzeit am Bilanzstichtag — sie bestimmt welches Prinzip gilt.</p>
+<div class="card-grid">
+<div class="card" style="border-top:3px solid var(--c2);">
+<h3 style="color:var(--c2)">Zugangsbewertung</h3>
+<span class="badge b-verbot" style="display:inline-block;margin-bottom:.65rem;">Kein Wahlrecht!</span>
+<div class="formula blue">Zugangsbewertung = aktueller Devisenkassamittelkurs bei Lieferung</div>
+<div class="formula blue">Devisenkassamittelkurs = (Geldkurs + Briefkurs) / 2</div>
+<p class="desc">Passivseite: Verbindlichkeit steigt in Höhe des Fremdwährungsbetrags × Kurs bei Lieferung.</p>
+<div class="formula">Buchungssatz: Maschine an FW-Verbindlichkeiten (Kurs bei Lieferung)</div>
+</div>
+<div class="card" style="border-top:3px solid var(--c5);">
+<h3 style="color:var(--c5)">Folgebewertung — Restlaufzeit ≤ 1 Jahr</h3>
+<span class="badge b-verbot" style="display:inline-block;margin-bottom:.65rem;">Kein Wahlrecht! § 256a HGB</span>
+<div class="formula red">Immer Devisenkassamittelkurs am Bilanzstichtag!</div>
+<p class="desc">Höchstwertprinzip gilt hier NICHT. Auch nicht realisierte Gewinne werden ausgewiesen (Ausnahme vom Realisationsprinzip).</p>
+<div class="sep"></div>
+<h4>Kurs am 31.12 &gt; Kurs bei Lieferung (mehr € schulden)</h4>
+<div class="formula red">Kursverlust → sonstige betr. Aufwendungen steigen → Gewinn sinkt<br>Buchungssatz: Sonst. betr. Aufw. an FW-Verbindlichkeiten</div>
+<div class="sep"></div>
+<h4>Kurs am 31.12 &lt; Kurs bei Lieferung (weniger € schulden)</h4>
+<div class="formula red">Kursgewinn → sonstige betr. Erträge → Gewinn steigt<br>Buchungssatz: FW-Verbindlichkeiten an Sonst. betr. Erträge</div>
+</div>
+<div class="card" style="border-top:3px solid var(--c4);">
+<h3 style="color:var(--c4)">Folgebewertung — Restlaufzeit &gt; 1 Jahr</h3>
+<span class="badge b-pflicht" style="display:inline-block;margin-bottom:.65rem;">Höchstwertprinzip! § 253 (1) HGB</span>
+<div class="formula amber">Von zwei möglichen Werten ist der HÖHERE anzusetzen!</div>
+<ol style="font-size:12px;line-height:1.9;padding-left:1.1rem;color:var(--ink2);">
+<li>Berechne Kurs bei Lieferung (in €)</li>
+<li>Berechne Kurs am 31.12. (in €)</li>
+<li>Setze den HÖHEREN der beiden Werte an</li>
+</ol>
+<div class="sep"></div>
+<h4>Höherer Eurobetrag = niedrigerer Wechselkurs!</h4>
+<p class="desc">Je weniger € ein USD wert ist (hoher USD/€ Kurs), desto mehr € muss man zahlen!</p>
+<div class="formula amber">Nicht realisierte Gewinne dürfen NICHT ausgewiesen werden!</div>
+</div>
+<div class="card" style="border-top:3px solid var(--c3);">
+<h3 style="color:var(--c3)">Wertaufholung</h3>
+<span class="badge b-pflicht" style="display:inline-block;margin-bottom:.65rem;">Pflicht wenn Gründe entfallen</span>
+<p class="desc">Wenn der Wert am Bilanzstichtag gesunken ist (Verbindlichkeit jetzt weniger wert), muss zurückgebucht werden — bis maximal auf den ursprünglichen Zugangswert.</p>
+</div>
+</div>
+</div>
+
+<div id="fw-rechner" class="sec">
+<div class="sec-title">Fremdwährungs-Rechner</div>
+<p class="sec-sub">Berechne den Bilanzansatz einer Fremdwährungsverbindlichkeit.</p>
+<div class="card" style="max-width:680px;">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:1.25rem;">
+<div><div class="input-label">Fremdwährungsbetrag (z.B. USD)</div><input type="number" id="fw_betrag" value="100000" oninput="calcFW()"></div>
+<div><div class="input-label">Kurs bei Lieferung (FW/€)</div><input type="number" id="fw_klieferung" value="1.20" step="0.001" oninput="calcFW()"></div>
+<div><div class="input-label">Kurs am 31.12. (FW/€)</div><input type="number" id="fw_k31" value="1.25" step="0.001" oninput="calcFW()"></div>
+<div><div class="input-label">Restlaufzeit am 31.12. (Monate)</div><input type="number" id="fw_rl" value="3" oninput="calcFW()"></div>
+</div>
+<div id="fw-result"></div>
+</div>
+</div>
+
+<div id="fw-entscheidung" class="sec">
+<div class="sec-title">Entscheidungsbaum — Fremdwährungsverbindlichkeiten</div>
+<p class="sec-sub">Schritt für Schritt zum richtigen Bilanzansatz.</p>
+<div class="card" style="max-width:700px;">
+<div class="tree">
+<div class="tree-node root"><div class="tree-label">Start</div>Bilanzstichtag 31.12. — FW-Verbindlichkeit bewerten</div>
+<div style="padding-left:1.5rem;font-size:12px;color:var(--ink3);">↓</div>
+<div class="tree-node question"><div class="tree-label">Schlüsselfrage</div>Wie lang ist die Restlaufzeit am Bilanzstichtag?</div>
+<div class="tree-branch" style="padding-left:1.5rem;margin-top:8px;">
+<div>
+<div style="font-size:11px;color:var(--c3);font-weight:600;margin-bottom:5px;">≤ 1 JAHR</div>
+<div class="tree-node result-ok"><div class="tree-label">§ 256a HGB</div>Zwingend zum Devisenkassamittelkurs am Bilanzstichtag bewerten. Kein Höchstwertprinzip. Auch Kursgewinne werden ausgewiesen.</div>
+<div style="margin-top:8px;font-size:11px;color:var(--ink3);">↓ Kurs gestiegen (mehr €)?</div>
+<div class="tree-node result-no" style="margin-top:5px;"><div class="tree-label">Kursverlust</div>Sonst. betr. Aufw. an FW-Verbindlichkeiten → Gewinn sinkt</div>
+<div style="margin-top:5px;font-size:11px;color:var(--ink3);">↓ Kurs gesunken (weniger €)?</div>
+<div class="tree-node result-ok" style="margin-top:5px;"><div class="tree-label">Kursgewinn</div>FW-Verbindlichkeiten an Sonst. betr. Erträge → Gewinn steigt</div>
+</div>
+<div>
+<div style="font-size:11px;color:var(--c5);font-weight:600;margin-bottom:5px;">&gt; 1 JAHR</div>
+<div class="tree-node result-warn"><div class="tree-label">§ 253 (1) HGB</div>Höchstwertprinzip! Von zwei möglichen Werten den HÖHEREN ansetzen.</div>
+<div style="margin-top:8px;font-size:11px;color:var(--ink3);">↓ Welcher Wert ist höher?</div>
+<div class="tree-node result-ok" style="margin-top:5px;"><div class="tree-label">Kurs bei Lieferung höher</div>Kein Buchungsbedarf — weiter mit Zugangswert. Keine Auswirkung auf Gewinn.</div>
+<div style="margin-top:5px;font-size:11px;color:var(--ink3);">↓</div>
+<div class="tree-node result-no" style="margin-top:5px;"><div class="tree-label">Kurs am 31.12. höher</div>Buchung: Sonst. betr. Aufw. an FW-Verbindlichkeiten → Kursverlust, Gewinn sinkt</div>
+<div style="margin-top:8px;background:var(--c4l);border:1px solid var(--c4m);border-radius:var(--rsm);padding:8px 10px;font-size:11px;color:var(--ink2);">Achtung: Im nächsten Jahr Restlaufzeit prüfen — ggf. Wechsel zu § 256a HGB!</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="fw-faelle" class="sec">
+<div class="sec-title">Fallbeispiele aus dem Unterricht</div>
+<p class="sec-sub">Alle drei Varianten: Restlaufzeit ≤ 1 Jahr (Kursgewinn), ≤ 1 Jahr (Kursverlust) und &gt; 1 Jahr.</p>
+<div class="card">
+<h3 style="color:var(--c3);margin-bottom:.75rem;">Fall 1: Restlaufzeit ≤ 1 Jahr — Kursgewinn</h3>
+<p class="desc" style="margin-bottom:.75rem;">100.000 USD, fällig 15. März Jahr 2. Kurs Lieferung: 1,20 USD/€ | Kurs 31.12.: 1,25 USD/€ | Kurs Zahlung: 1,30 USD/€</p>
+<table class="kz-table">
+<thead><tr><th>Zeitpunkt</th><th>Berechnung</th><th>€-Betrag</th><th>Auswirkung</th></tr></thead>
+<tbody>
+<tr><td>Zugang (15.12.)</td><td class="mono">100.000 ÷ 1,20</td><td>83.333 €</td><td>Verbindlichkeit entsteht</td></tr>
+<tr><td>31.12. Jahr 1</td><td class="mono">100.000 ÷ 1,25</td><td>80.000 €</td><td style="color:var(--gut);">Kursgewinn 3.333 € → Gewinn ↑</td></tr>
+<tr><td>Zahlung 15.3. Jahr 2</td><td class="mono">100.000 ÷ 1,30</td><td>76.923 €</td><td style="color:var(--gut);">Kursgewinn 3.077 € → Gewinn ↑</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h3 style="color:var(--c5);margin-bottom:.75rem;">Fall 2: Restlaufzeit ≤ 1 Jahr — Kursverlust</h3>
+<p class="desc" style="margin-bottom:.75rem;">100.000 USD, fällig 15. April Jahr 2. Kurs Lieferung: 1,20 USD/€ | Kurs 31.12.: 1,15 USD/€ | Kurs Zahlung: 1,10 USD/€</p>
+<table class="kz-table">
+<thead><tr><th>Zeitpunkt</th><th>Berechnung</th><th>€-Betrag</th><th>Auswirkung</th></tr></thead>
+<tbody>
+<tr><td>Zugang (10.10.)</td><td class="mono">100.000 ÷ 1,20</td><td>83.333 €</td><td>Verbindlichkeit entsteht</td></tr>
+<tr><td>31.12. Jahr 1</td><td class="mono">100.000 ÷ 1,15</td><td>86.957 €</td><td style="color:var(--schlecht);">Kursverlust 3.624 € → Gewinn ↓</td></tr>
+<tr><td>Zahlung 15.4. Jahr 2</td><td class="mono">100.000 ÷ 1,10</td><td>90.909 €</td><td style="color:var(--schlecht);">Kursverlust 3.953 € → Gewinn ↓</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card">
+<h3 style="color:var(--c4);margin-bottom:.75rem;">Fall 3: Restlaufzeit &gt; 1 Jahr — Höchstwertprinzip</h3>
+<p class="desc" style="margin-bottom:.75rem;">100.000 USD, fällig 15. März Jahr 3. Kurs Lieferung: 1,20 | 31.12. Jahr 1: 1,25 | 31.12. Jahr 2: 1,32 | Zahlung: 1,30</p>
+<table class="kz-table">
+<thead><tr><th>Zeitpunkt</th><th>Berechnung</th><th>€-Betrag</th><th>Auswirkung</th></tr></thead>
+<tbody>
+<tr><td>Zugang (15.12. Jahr 1)</td><td class="mono">100.000 ÷ 1,20</td><td>83.333 €</td><td>Verbindlichkeit entsteht</td></tr>
+<tr><td>31.12. Jahr 1 (RL &gt; 1 J.)</td><td class="mono">max(83.333 ; 80.000)</td><td style="font-weight:700;">83.333 € (Kurs Lieferung höher)</td><td>Keine Auswirkung</td></tr>
+<tr><td>31.12. Jahr 2 (RL ≤ 1 J.!)</td><td class="mono">100.000 ÷ 1,32</td><td>75.758 €</td><td style="color:var(--gut);">Kursgewinn 7.576 € → Gewinn ↑</td></tr>
+<tr><td>Zahlung 15.3. Jahr 3</td><td class="mono">100.000 ÷ 1,30</td><td>76.923 €</td><td style="color:var(--schlecht);">Kursverlust 1.165 € → Gewinn ↓</td></tr>
+</tbody>
+</table>
+<p class="desc" style="margin-top:.5rem;">Achtung: Am 31.12. Jahr 2 ist die Restlaufzeit auf ≤ 1 Jahr gesunken → Wechsel von § 253 zu § 256a HGB!</p>
+</div>
+</div>
+`;}
+
+/* ══ QUIZ ══ */
+const allQ=[
+  {t:'prinzipien',d:'leicht',q:'Was besagt das Realisationsprinzip?',o:['Verluste müssen immer ausgewiesen werden','Gewinne dürfen erst ausgewiesen werden, wenn sie realisiert sind','Abschreibungsmethoden müssen beibehalten werden','Vermögen ist immer mit AHK anzusetzen'],a:1,e:'Realisationsprinzip (§ 252 (1) Ziff. 4): Nicht realisierte Gewinne dürfen nicht ausgewiesen werden — Verbot des Ausweises nicht realisierter Gewinne.'},
+  {t:'prinzipien',d:'leicht',q:'Was besagt das Imparitätsprinzip?',o:['Gewinne und Verluste werden gleich behandelt','Drohende Verluste müssen ausgewiesen werden, auch wenn noch nicht eingetreten','Verluste dürfen nicht ausgewiesen werden','Alle Risiken sind zu ignorieren'],a:1,e:'Imparitätsprinzip: Ungleichbehandlung — drohende Verluste müssen ausgewiesen werden, nicht realisierte Gewinne nicht.'},
+  {t:'prinzipien',d:'leicht',q:'Welches Bewertungsprinzip gilt für das Umlaufvermögen?',o:['Gemildertes Niederstwertprinzip','Höchstwertprinzip','Strenges Niederstwertprinzip','Anschaffungskostenprinzip'],a:2,e:'Für das UV gilt das strenge Niederstwertprinzip (§ 253 (4) HGB): bei jeder Wertminderung muss abgeschrieben werden, kein Wahlrecht.'},
+  {t:'prinzipien',d:'mittel',q:'Worin unterscheidet sich das gemilderte vom strengen Niederstwertprinzip?',o:['Beim gemilderten ist Abschreibung immer Pflicht','Beim gemilderten besteht bei vorübergehender Wertminderung ein Wahlrecht','Beim strengen besteht ein Wahlrecht','Sie sind identisch'],a:1,e:'Gemildertes NWP (AV): Wahlrecht bei vorübergehender, Pflicht bei dauernder Wertminderung. Strenges NWP (UV): Pflicht bei jeder Wertminderung.'},
+  {t:'prinzipien',d:'mittel',q:'Eyelook setzt Vorräte (AHK 12.000 €) wegen gestiegener Preise mit 18.000 € an. Welcher § ist verletzt?',o:['§ 252 (1) Ziff. 6 — Bewertungsstetigkeit','§ 253 — Anschaffungswertprinzip','§ 252 (1) Ziff. 5 — Periodengerechte Erfolgsermittlung','§ 255 — Herstellungskosten'],a:1,e:'§ 253 HGB: Vermögensgegenstände sind höchstens mit den Anschaffungskosten anzusetzen. 18.000 € > 12.000 € (AHK) — verboten!'},
+  {t:'prinzipien',d:'schwer',q:'Eyelook wechselt wegen niedrigem JÜ von degressiver zu linearer AfA. Welches Prinzip ist verletzt?',o:['Realisationsprinzip','Imparitätsprinzip','Bewertungsstetigkeit § 252 (1) Ziff. 6','Periodengerechte Erfolgsermittlung'],a:2,e:'Bewertungsstetigkeit (§ 252 (1) Ziff. 6): Die einmal gewählte Bewertungsmethode muss beibehalten werden. Methodenwechsel zur Gewinnmanipulation ist verboten.'},
+  {t:'prinzipien',d:'schwer',q:'Welches Prinzip ist verletzt, wenn eine Mietervorauszahlung (Dezember, für nächstes Jahr) noch dem alten Jahr zugerechnet wird?',o:['Imparitätsprinzip','Realisationsprinzip','Bewertungsstetigkeit','Periodengerechte Erfolgsermittlung § 252 (1) Ziff. 5'],a:3,e:'§ 252 (1) Ziff. 5: Erträge sind dem Jahr zuzuordnen, in dem sie wirtschaftlich entstanden sind — die Vorauszahlung gehört ins nächste Jahr.'},
+  {t:'anlage',d:'leicht',q:'Was sind KEINE Anschaffungskosten?',o:['Montagekosten','Transportkosten','Finanzierungskosten','Zölle'],a:2,e:'Finanzierungskosten sind keine Anschaffungsnebenkosten. Die Umsatzsteuer ist ebenfalls kein Bestandteil der AHK (durchlaufender Posten).'},
+  {t:'anlage',d:'leicht',q:'Wann beginnt die Abschreibung beim beweglichen Anlagevermögen?',o:['Mit dem Kaufdatum','Mit der Betriebsbereitschaft','Am 1.1. des Folgejahres','Mit der ersten Nutzung'],a:1,e:'Die Abschreibung beginnt mit der Betriebsbereitschaft der Anlage, nicht mit dem tatsächlichen Einsatz. Es wird monatsanteilig abgeschrieben.'},
+  {t:'anlage',d:'mittel',q:'Bei welcher Wertminderung beim beweglichen AV muss außerplanmäßig abgeschrieben werden?',o:['Nur bei dauernder Wertminderung','Nur bei vorübergehender Wertminderung','Bei beiden','Bei keiner — es gibt kein Wahlrecht'],a:0,e:'Beim beweglichen AV: Dauernde Wertminderung → Pflicht zur außerplanm. Abschr. Vorübergehende Wertminderung → VERBOTEN.'},
+  {t:'anlage',d:'mittel',q:'Was ist das Wertaufholungsgebot (§ 253 (5) HGB)?',o:['Pflicht, Vermögen immer zu AHK anzusetzen','Pflicht zur Zuschreibung, wenn Gründe für niedrigeren Wertansatz entfallen','Wahlrecht zur Zuschreibung','Verbot der Zuschreibung über AHK'],a:1,e:'§ 253 (5): Wenn Gründe für den niedrigeren Wertansatz nicht mehr bestehen, darf der niedrigere Wert nicht beibehalten werden — Zuschreibungspflicht, max. bis zu den fortgeführten AHK.'},
+  {t:'anlage',d:'schwer',q:'Terminalserver: AHK 50.000 €, ND 5 Jahre, betriebsbereit Juli Jahr 1. Abschreibung Jahr 1?',o:['10.000 €','5.000 €','4.166 €','2.500 €'],a:1,e:'20% p.a. von 50.000 = 10.000 € für 12 Monate. Betriebsbereit Juli = 6 Monate (Jul–Dez). 10.000 × 6/12 = 5.000 €.'},
+  {t:'finanz',d:'leicht',q:'Werden Finanzanlagen planmäßig abgeschrieben?',o:['Ja, immer','Nein, niemals','Ja, aber nur bei dauernder Wertminderung','Ja, wie bewegliches AV'],a:1,e:'Finanzanlagen unterliegen keiner zeitlichen Abnutzung und werden NIE planmäßig abgeschrieben.'},
+  {t:'finanz',d:'leicht',q:'Was gilt bei vorübergehender Wertminderung von Finanzanlagen?',o:['Abschreibungspflicht','Abschreibungsverbot','Abschreibungswahlrecht (gemildertes NWP)','Keine Regelung'],a:2,e:'Gemildertes Niederstwertprinzip: Bei vorübergehender Wertminderung der Finanzanlagen besteht ein Abschreibungswahlrecht (§ 253 (3) S. 6 HGB).'},
+  {t:'finanz',d:'mittel',q:'Eyelook kauft 15.000 Aktien à 12,50 €. Kurs am 31.12 = 11,00 € (vorübergehend). Bilanzansatz bei Gewinnmaximierung?',o:['165.000 €','187.500 €','Es muss auf 165.000 € abgeschrieben werden','0 €'],a:1,e:'Bei Gewinnmaximierung wird das Wahlrecht NICHT ausgeübt → Bilanzansatz bleibt bei den AHK: 15.000 × 12,50 = 187.500 €.'},
+  {t:'finanz',d:'schwer',q:'Worauf ist die Zuschreibung bei Finanzanlagen maximal begrenzt?',o:['Auf den aktuellen Börsenwert','Auf die fortgeführten AHK','Auf die ursprünglichen AHK','Auf 110% der AHK'],a:2,e:'Zuschreibung max. bis zu den Anschaffungskosten (§ 253 (1) HGB). Bei Finanzanlagen gibt es keine "fortgeführten" AHK (keine planmäßige Abschr.).'},
+  {t:'erzeugnisse',d:'leicht',q:'Was ist die Untergrenze der Herstellungskosten?',o:['FM + MGK + FL + FGK + VerwGK','FM + MGK + FL + FGK','Selbstkosten','Nur Fertigungsmaterial'],a:1,e:'Untergrenze = Herstellkosten: FM + MGK + FL + FGK. VerwGK ist Wahlrecht (Obergrenze). VertrGK darf nie einbezogen werden.'},
+  {t:'erzeugnisse',d:'leicht',q:'Welche Kosten dürfen NICHT in die Herstellungskosten einbezogen werden?',o:['Materialgemeinkosten','Fertigungsgemeinkosten','Vertriebskosten und Forschungskosten','Abschreibungen aufgrund der Fertigung'],a:2,e:'Vertriebskosten und Forschungskosten dürfen gemäß § 255 (2) HGB NICHT in die Herstellungskosten einbezogen werden.'},
+  {t:'erzeugnisse',d:'mittel',q:'FM = 25 €, MGK 60%, FL = 40 €, FGK 100%. Wie hoch ist die Herstellkosten-Untergrenze?',o:['90 €','105 €','120 €','144 €'],a:2,e:'FM 25 + MGK (60% × 25 = 15) + FL 40 + FGK (100% × 40 = 40) = 120 €.'},
+  {t:'erzeugnisse',d:'mittel',q:'Welches Niederstwertprinzip gilt für fertige Erzeugnisse?',o:['Gemildertes NWP — Wahlrecht bei vorübergehender Wertminderung','Strenges NWP — Pflicht bei jeder Wertminderung','Kein NWP','Höchstwertprinzip'],a:1,e:'Fertige Erzeugnisse gehören zum UV — strenges Niederstwertprinzip (§ 253 (4) HGB). Bei jeder Wertminderung muss abgeschrieben werden.'},
+  {t:'erzeugnisse',d:'schwer',q:'Tageswert liegt unter der HK-Untergrenze. Was gilt bei Gewinnmaximierung?',o:['Ansatz mit Obergrenze','Ansatz mit Untergrenze','Ansatz mit Tageswert — kein Wahlrecht!','Ansatz mit AHK'],a:2,e:'Liegt der Tageswert unter der Untergrenze, muss auf den Tageswert abgeschrieben werden — kein Wahlrecht! Der Tageswert wird zur Wertobergrenze.'},
+  {t:'fremdwaehrung',d:'leicht',q:'Was gilt bei einer FW-Verbindlichkeit mit Restlaufzeit ≤ 1 Jahr am Bilanzstichtag?',o:['Höchstwertprinzip','Devisenkassamittelkurs am Bilanzstichtag (§ 256a HGB)','Kurs bei Lieferung beibehalten','Gar keine Neubewertung'],a:1,e:'§ 256a HGB: Bei Restlaufzeit ≤ 1 Jahr muss die FW-Verbindlichkeit zum Devisenkassamittelkurs am Bilanzstichtag bewertet werden — kein Wahlrecht.'},
+  {t:'fremdwaehrung',d:'leicht',q:'Was gilt bei einer FW-Verbindlichkeit mit Restlaufzeit > 1 Jahr?',o:['Devisenkassamittelkurs am Bilanzstichtag','Höchstwertprinzip — der höhere von zwei Werten (§ 253 (1))','Kurs bei Lieferung immer beibehalten','Wahlrecht zwischen beiden Kursen'],a:1,e:'§ 253 (1) HGB: Höchstwertprinzip — von zwei möglichen Werten (Kurs bei Lieferung oder Kurs am 31.12.) ist der höhere anzusetzen.'},
+  {t:'fremdwaehrung',d:'mittel',q:'100.000 USD, Kurs Lieferung 1,20 USD/€, Kurs 31.12 = 1,25 USD/€, Restlaufzeit 3 Monate. Bilanzansatz?',o:['83.333 €','80.000 €','100.000 €','76.923 €'],a:1,e:'Restlaufzeit ≤ 1 Jahr → § 256a: Kurs am 31.12. 100.000 ÷ 1,25 = 80.000 €. Kursgewinn von 3.333 €.'},
+  {t:'fremdwaehrung',d:'mittel',q:'100.000 USD, Kurs Lieferung 1,20 USD/€, Kurs 31.12 = 1,25 USD/€, Restlaufzeit 18 Monate. Bilanzansatz?',o:['80.000 €','83.333 €','75.757 €','90.000 €'],a:1,e:'Restlaufzeit > 1 Jahr → Höchstwertprinzip: Kurs Lieferung = 83.333 €, Kurs 31.12 = 80.000 €. Höherer Wert = 83.333 €.'},
+  {t:'fremdwaehrung',d:'schwer',q:'Was passiert, wenn bei einer FW-Verbindlichkeit (RL > 1 Jahr) der Kurs am 31.12. HÖHER ist als bei Lieferung?',o:['Kein Buchungsbedarf, Kurs bei Lieferung beibehalten','Buchung: Sonst. betr. Aufw. an FW-Verbindlichkeiten — Kursverlust','Buchung: FW-Verbindlichkeiten an Sonst. betr. Erträge — Kursgewinn','Immer kein Buchungsbedarf bei RL > 1 Jahr'],a:1,e:'Wenn Kurs am 31.12 HÖHER ist (= niedrigerer EUR-Betrag), muss auf den niedrigeren Wert aufgestockt werden: Sonst. betr. Aufw. an FW-Verbindlichkeiten — Kursverlust!'},
+  {t:'fremdwaehrung',d:'schwer',q:'Wie lautet der Devisenkassamittelkurs?',o:['Briefkurs + Aufschlag','(Geldkurs + Briefkurs) / 2','Geldkurs − Briefkurs','Nur der Briefkurs'],a:1,e:'Devisenkassamittelkurs = (Geldkurs + Briefkurs) / 2. Der Geldkurs ist der Ankaufskurs der Bank, der Briefkurs der Verkaufskurs.'},
+];
+
+let qMode='mc',qFilter='all',qDiff='all';
+let aqList=[],qIdx=0,score=0,answered=false,wrongQ=[];
+const thL={prinzipien:'Bewertungsprinzipien',anlage:'Beweg. Anlagevermögen',finanz:'Finanzanlagen',erzeugnisse:'Fertige Erzeugnisse',fremdwaehrung:'Fremdwährung'};
+
+function contentQuiz(){return`
+<div id="q-quiz" class="sec active">
+<div style="max-width:700px;">
+<div class="sec-title">Quiz — Bewertung nach HGB</div>
+<p class="sec-sub">Alle Themen, alle Schwierigkeiten. Filter wählen und loslegen.</p>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.9rem;">
+<button class="mbtn active" onclick="setQMode('mc',this)">Multiple Choice</button>
+</div>
+<div class="filter-row" id="q-filter-theme">
+<button class="fbtn active" onclick="setQFilter('all',this)">Alle Themen</button>
+<button class="fbtn" onclick="setQFilter('prinzipien',this)">Prinzipien</button>
+<button class="fbtn" onclick="setQFilter('anlage',this)">Anlagevermögen</button>
+<button class="fbtn" onclick="setQFilter('finanz',this)">Finanzanlagen</button>
+<button class="fbtn" onclick="setQFilter('erzeugnisse',this)">Erzeugnisse</button>
+<button class="fbtn" onclick="setQFilter('fremdwaehrung',this)">Fremdwährung</button>
+</div>
+<div class="filter-row" id="q-filter-diff">
+<button class="fbtn active" onclick="setQDiff('all',this)">Alle Schwierigkeiten</button>
+<button class="fbtn" onclick="setQDiff('leicht',this)">Leicht</button>
+<button class="fbtn" onclick="setQDiff('mittel',this)">Mittel</button>
+<button class="fbtn" onclick="setQDiff('schwer',this)">Schwer</button>
+</div>
+<button class="btn-start" onclick="startQuiz()">Quiz starten</button>
+<div class="progress-bar"><div class="progress-fill" id="q-progress" style="width:0%"></div></div>
+<div class="q-counter" id="q-counter"></div>
+<div id="q-container"></div>
+<div id="q-score" style="display:none;" class="card"></div>
+</div>
+</div>
+`;}
+
+function initQuiz(){/* called after content set */}
+function setQMode(m,btn){qMode=m;document.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function setQFilter(f,btn){qFilter=f;document.getElementById('q-filter-theme').querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function setQDiff(d,btn){qDiff=d;document.getElementById('q-filter-diff').querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function startQuiz(){
+  let pool=allQ.filter(q=>(qFilter==='all'||q.t===qFilter)&&(qDiff==='all'||q.d===qDiff));
+  if(!pool.length){document.getElementById('q-container').innerHTML='<div class="card" style="color:var(--ink2);">Keine Fragen für diese Kombination.</div>';return;}
+  aqList=shuffle(pool).slice(0,Math.min(pool.length,15));
+  qIdx=0;score=0;answered=false;wrongQ=[];
+  document.getElementById('q-score').style.display='none';
+  document.getElementById('q-progress').style.width='0%';
+  renderQ();
+}
+function renderQ(){
+  const ctr=document.getElementById('q-counter');
+  ctr.textContent=aqList.length?`Frage ${qIdx+1} von ${aqList.length}`:'';
+  if(qIdx>=aqList.length){showScore();return;}
+  document.getElementById('q-progress').style.width=((qIdx/aqList.length)*100)+'%';
+  const q=aqList[qIdx];answered=false;
+  const db=q.d==='leicht'?'b-leicht':q.d==='mittel'?'b-mittel':'b-schwer';
+  let html=`<div class="card"><div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;"><span class="badge ${db}">${q.d}</span><span style="font-size:11px;color:var(--ink3);">${thL[q.t]||q.t}</span></div><div class="quiz-q">${q.q}</div><div class="quiz-opts">`;
+  q.o.forEach((op,i)=>{html+=`<button class="quiz-opt" id="opt-${i}" onclick="answerQ(${i})">${op}</button>`;});
+  html+=`</div><div class="qfb" id="qfb"></div><button class="next-btn" id="next-q" style="display:none;" onclick="nextQ()">Nächste Frage →</button></div>`;
+  document.getElementById('q-container').innerHTML=html;
+}
+function answerQ(i){
+  if(answered)return;answered=true;
+  const q=aqList[qIdx];
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('qfb');
+  if(i===q.a){document.getElementById('opt-'+i).classList.add('correct');fb.textContent='Richtig! '+q.e;fb.className='qfb show ok';score++;}
+  else{document.getElementById('opt-'+i).classList.add('wrong');document.getElementById('opt-'+q.a).classList.add('correct');fb.textContent='Leider falsch. '+q.e;fb.className='qfb show nok';wrongQ.push(q);}
+  document.getElementById('next-q').style.display='inline-block';
+}
+function nextQ(){qIdx++;renderQ();}
+function showScore(){
+  document.getElementById('q-container').innerHTML='';
+  document.getElementById('q-progress').style.width='100%';
+  document.getElementById('q-counter').textContent='';
+  const tot=aqList.length,pct=Math.round(score/tot*100);
+  const msg=pct>=85?'Ausgezeichnet — Abitur-ready!':pct>=70?'Sehr gut! Noch kleine Lücken.':pct>=50?'Gut — gezielt üben.':'Grundlagen nochmals durchgehen.';
+  let html=`<div class="score-big">${score} / ${tot}</div><div class="score-sub">${pct} % — ${msg}</div><div class="stat-grid"><div class="stat"><div class="stat-val" style="color:var(--gut)">${score}</div><div class="stat-lbl">Richtig</div></div><div class="stat"><div class="stat-val" style="color:var(--schlecht)">${tot-score}</div><div class="stat-lbl">Falsch</div></div><div class="stat"><div class="stat-val">${pct} %</div><div class="stat-lbl">Quote</div></div></div>`;
+  if(wrongQ.length){html+=`<div style="margin-top:1rem;"><div style="font-size:12px;font-weight:700;margin-bottom:.6rem;color:var(--ink2);">Falsch beantwortet — zum Nachlernen:</div>`;wrongQ.forEach(q=>{const db=q.d==='leicht'?'b-leicht':q.d==='mittel'?'b-mittel':'b-schwer';html+=`<div style="border-top:1px solid var(--border);padding:9px 0;"><div style="display:flex;gap:5px;margin-bottom:3px;"><span class="badge ${db}">${q.d}</span><span style="font-size:11px;color:var(--ink3);">${thL[q.t]||q.t}</span></div><div style="font-size:12px;font-weight:600;margin-bottom:3px;">${q.q}</div><div style="font-size:12px;color:var(--gut);">${q.e}</div></div>`;});html+=`</div>`;}
+  html+=`<button class="btn-start" style="margin-top:1.25rem;" onclick="startQuiz()">Nochmal</button>`;
+  const sc=document.getElementById('q-score');sc.innerHTML=html;sc.style.display='block';
+}
+
+/* ══ RECHNER ══ */
+function calcAHK(){
+  const kp=+document.getElementById('ahk_kp').value||0;
+  const ust=+document.getElementById('ahk_ust').value||0;
+  const skonto=+document.getElementById('ahk_skonto').value||0;
+  const nk=+document.getElementById('ahk_nk').value||0;
+  const nd=+document.getElementById('ahk_nd').value||1;
+  const monat=+document.getElementById('ahk_monat').value||1;
+  const netto=kp/(1+ust/100);
+  const skontoAbs=netto*(skonto/100);
+  const ahk=netto-skontoAbs+nk;
+  const absPa=ahk/nd;
+  const monate=13-monat;
+  const absJahr1=absPa*monate/12;
+  const bilanzJahr1=ahk-absJahr1;
+  document.getElementById('ahk-result').innerHTML=`
+<table class="result-table">
+<tr><td>Kaufpreis brutto</td><td>${fmt(kp)} €</td></tr>
+<tr><td>÷ ${1+ust/100} (ohne USt)</td><td>${fmt(netto)} €</td></tr>
+<tr><td>− ${skonto}% Skonto</td><td>${fmt(skontoAbs)} €</td></tr>
+<tr><td>+ Nebenkosten</td><td>${fmt(nk)} €</td></tr>
+<tr><td style="font-weight:700;">= Anschaffungskosten</td><td style="font-weight:700;color:var(--c1);">${fmt(ahk)} €</td></tr>
+</table>
+<div class="sep"></div>
+<table class="result-table">
+<tr><td>Abschreibung p.a. (${nd} Jahre)</td><td>${fmt(absPa)} €</td></tr>
+<tr><td>Abschreibung Jahr 1 (${monate} Monate)</td><td>${fmt(absJahr1)} €</td></tr>
+<tr><td style="font-weight:700;">Bilanzansatz 31.12. Jahr 1</td><td style="font-weight:700;color:var(--c1);">${fmt(bilanzJahr1)} €</td></tr>
+</table>`;
+}
+
+function calcAbschreibung(){
+  const ahk=+document.getElementById('abs_ahk').value||0;
+  const nd=+document.getElementById('abs_nd').value||1;
+  const monat=+document.getElementById('abs_monat').value||1;
+  const apaJahr=+document.getElementById('abs_apajahr').value||0;
+  const apaVal=+document.getElementById('abs_apaval').value||0;
+  const absPa=ahk/nd;
+  const mJ1=13-monat;
+  let rows='', bw=ahk, apaDone=false;
+  rows+=`<tr><td>Anschaffungskosten</td><td>${fmt(ahk)} €</td><td></td></tr>`;
+  for(let yr=1;yr<=nd+2;yr++){
+    let absP=absPa;
+    if(yr===1)absP=absPa*mJ1/12;
+    if(yr>nd && !apaDone) break;
+    let absApa=0;
+    if(yr===apaJahr&&apaJahr>0){
+      const bwVorApa=bw-absP;
+      absApa=bwVorApa-apaVal;
+      apaDone=true;
+    }
+    const absGes=absP+absApa;
+    const bwNeu=bw-absGes;
+    if(bwNeu<0&&absApa===0) break;
+    rows+=`<tr><td>− planm. Abschr. Jahr ${yr}${yr===1?` (${mJ1} Mon.)`:''}${yr===apaJahr&&absApa>0?' + außerplanm. Abschr.':''}</td><td style="color:var(--schlecht);">${fmt(absGes)} €${absApa>0?`<br><small style="color:var(--ink3);">davon außerplanm.: ${fmt(absApa)} €</small>`:''}</td><td></td></tr>`;
+    bw=Math.max(0,bwNeu);
+    rows+=`<tr><td style="font-weight:700;">= Bilanzansatz 31.12. Jahr ${yr}</td><td style="font-weight:700;color:var(--c1);">${fmt(bw)} €</td><td style="${yr===apaJahr&&absApa>0?'color:var(--ink3);font-size:11px;':''}"></td></tr>`;
+    if(bw===0) break;
+  }
+  document.getElementById('abs-result').innerHTML=`<table class="result-table">${rows}</table>`;
+}
+
+function calcHK(){
+  const fm=+document.getElementById('hk_fm').value||0;
+  const mgkz=+document.getElementById('hk_mgkz').value||0;
+  const fl=+document.getElementById('hk_fl').value||0;
+  const fgkz=+document.getElementById('hk_fgkz').value||0;
+  const vwgkz=+document.getElementById('hk_vwgkz').value||0;
+  const vtgkz=+document.getElementById('hk_vtgkz').value||0;
+  const stueck=+document.getElementById('hk_stueck').value||0;
+  const tv=+document.getElementById('hk_tv').value||0;
+  const mgk=fm*mgkz/100, fgk=fl*fgkz/100, vwgk=fl*vwgkz/100, vtgk=fl*vtgkz/100;
+  const hk=fm+mgk+fl+fgk;
+  const maxHk=hk+vwgk;
+  const sk=maxHk+vtgk;
+  let ansatzGM=maxHk, ansatzMin=hk;
+  if(tv<hk){ansatzGM=tv;ansatzMin=tv;}
+  else if(tv<maxHk){ansatzGM=tv;}
+  document.getElementById('hk-result').innerHTML=`
+<table class="result-table">
+<tr><td>FM</td><td>${fmt(fm)} €</td></tr>
+<tr><td>+ MGK (${mgkz}%)</td><td>${fmt(mgk)} €</td></tr>
+<tr><td>+ FL</td><td>${fmt(fl)} €</td></tr>
+<tr><td>+ FGK (${fgkz}%)</td><td>${fmt(fgk)} €</td></tr>
+<tr><td style="font-weight:700;">= Herstellkosten (Untergrenze)</td><td style="font-weight:700;color:var(--c5);">${fmt(hk)} €/Stück</td></tr>
+<tr><td>+ VerwGK (${vwgkz}%) — Wahlrecht</td><td>${fmt(vwgk)} €</td></tr>
+<tr><td style="font-weight:700;">= max. HK (Obergrenze)</td><td style="font-weight:700;color:var(--c4);">${fmt(maxHk)} €/Stück</td></tr>
+<tr><td>+ VertrGK (${vtgkz}%) — nicht einbeziehbar!</td><td style="color:var(--ink3);">${fmt(vtgk)} €</td></tr>
+<tr><td>= Selbstkosten</td><td>${fmt(sk)} €</td></tr>
+</table>
+<div class="sep"></div>
+<p style="font-size:12px;color:var(--ink2);margin-bottom:.5rem;">Tageswert: ${fmt(tv)} €/Stück</p>
+<table class="result-table">
+<tr><td>Bilanzansatz Gewinnmaximierung</td><td style="font-weight:700;color:var(--c3);">${fmt(ansatzGM)} €/Stück = ${fmt(ansatzGM*stueck)} € gesamt</td></tr>
+<tr><td>Bilanzansatz Gewinnminimierung</td><td style="font-weight:700;color:var(--c5);">${fmt(ansatzMin)} €/Stück = ${fmt(ansatzMin*stueck)} € gesamt</td></tr>
+<tr><td>Gewinngestaltungsspielraum</td><td style="font-weight:700;color:var(--c1);">${fmt((ansatzGM-ansatzMin)*stueck)} €</td></tr>
+</table>`;
+}
+
+function calcFW(){
+  const betrag=+document.getElementById('fw_betrag').value||0;
+  const kl=+document.getElementById('fw_klieferung').value||1;
+  const k31=+document.getElementById('fw_k31').value||1;
+  const rl=+document.getElementById('fw_rl').value||0;
+  const euroBeiLieferung=betrag/kl;
+  const euroAm31=betrag/k31;
+  let bilanzansatz, prinzip, buchung, auswirkung;
+  if(rl<=12){
+    bilanzansatz=euroAm31;
+    prinzip='Restlaufzeit ≤ 1 Jahr → § 256a HGB: Devisenkassamittelkurs am Bilanzstichtag';
+    const diff=euroBeiLieferung-euroAm31;
+    if(diff>0){buchung='FW-Verbindlichkeiten an Sonst. betr. Erträge (Kursgewinn)';auswirkung=`Kursgewinn ${fmt(diff)} € → Gewinn steigt`;}
+    else if(diff<0){buchung='Sonst. betr. Aufw. an FW-Verbindlichkeiten (Kursverlust)';auswirkung=`Kursverlust ${fmt(-diff)} € → Gewinn sinkt`;}
+    else{buchung='Keine Buchung';auswirkung='Keine Auswirkung';}
+  } else {
+    bilanzansatz=Math.max(euroBeiLieferung,euroAm31);
+    prinzip='Restlaufzeit > 1 Jahr → § 253 (1) HGB: Höchstwertprinzip — höherer von zwei Werten';
+    if(euroAm31>euroBeiLieferung){buchung='Sonst. betr. Aufw. an FW-Verbindlichkeiten (Kursverlust)';auswirkung=`Kursverlust ${fmt(euroAm31-euroBeiLieferung)} € → Gewinn sinkt`;}
+    else{buchung='Keine Buchung notwendig';auswirkung='Keine Auswirkung auf Gewinn (Wert bei Lieferung beibehalten)';}
+  }
+  document.getElementById('fw-result').innerHTML=`
+<div style="background:var(--c2l);border:1px solid var(--c2m);border-radius:var(--rsm);padding:10px 12px;font-size:12px;color:var(--ink2);margin-bottom:.75rem;">${prinzip}</div>
+<table class="result-table">
+<tr><td>Wert bei Lieferung (${betrag} ÷ ${kl})</td><td>${fmt(euroBeiLieferung)} €</td></tr>
+<tr><td>Wert am 31.12. (${betrag} ÷ ${k31})</td><td>${fmt(euroAm31)} €</td></tr>
+<tr><td style="font-weight:700;">= Bilanzansatz</td><td style="font-weight:700;color:var(--c1);">${fmt(bilanzansatz)} €</td></tr>
+</table>
+<div class="sep"></div>
+<p style="font-size:12px;font-weight:600;margin-bottom:4px;">Buchungssatz:</p>
+<div class="formula">${buchung}</div>
+<p style="font-size:12px;margin-top:.5rem;color:${auswirkung.includes('sinkt')?'var(--schlecht)':auswirkung.includes('steigt')?'var(--gut)':'var(--ink2)'};">${auswirkung}</p>`;
+}
+
+function fmt(n){return new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);}
+</script>
+</body>
+</html>

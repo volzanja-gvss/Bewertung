@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPE 12.2 — Bewertung nach HGB</title>
+<style>
+  :root {
+    --ink:#0F172A;--ink2:#475569;--ink3:#94A3B8;
+    --paper:#FFF;--paper2:#F8FAFC;--border:#E2E8F0;
+    --green:#065F46;--greenl:#ECFDF5;--greenm:#A7F3D0;
+    --teal:#0E7490;--teall:#ECFEFF;--tealm:#CFFAFE;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--paper2);color:var(--ink);min-height:100vh;}
+
+  /* HERO */
+  .hero{background:linear-gradient(135deg,#022C22 0%,#065F46 60%,#047857 100%);padding:4rem 1.5rem 5.5rem;text-align:center;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse at 75% 40%,rgba(16,185,129,.3) 0%,transparent 55%),
+               radial-gradient(ellipse at 15% 80%,rgba(6,182,212,.15) 0%,transparent 50%);}
+  .hero>*{position:relative;}
+  .hero-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:#6EE7B7;background:rgba(110,231,183,.12);border:1px solid rgba(110,231,183,.3);
+    padding:5px 14px;border-radius:99px;margin-bottom:1.5rem;}
+  .hero-title{font-size:clamp(28px,6vw,52px);font-weight:800;letter-spacing:-.04em;color:#FFF;line-height:1.1;margin-bottom:.75rem;}
+  .hero-title span{color:#6EE7B7;}
+  .hero-sub{font-size:clamp(14px,2vw,17px);color:#A7F3D0;max-width:540px;margin:0 auto 2.5rem;line-height:1.7;}
+  .hero-stats{display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap;}
+  .hero-stat{text-align:center;}
+  .hero-stat-val{font-size:26px;font-weight:800;color:#6EE7B7;letter-spacing:-.03em;}
+  .hero-stat-lbl{font-size:11px;color:#6EE7B7;opacity:.75;margin-top:3px;}
+
+  /* WAVE */
+  .wave{margin-top:-2px;line-height:0;background:var(--paper2);}
+  .wave svg{display:block;width:100%;}
+
+  /* MAIN */
+  .main{max-width:1000px;margin:0 auto;padding:0 1.5rem 4rem;}
+
+  /* LERNPLAN HEADER */
+  .lernplan{background:var(--paper);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin:2.5rem 0 2rem;display:flex;gap:1.25rem;align-items:flex-start;}
+  .lp-icon{font-size:28px;flex-shrink:0;}
+  .lp-title{font-size:15px;font-weight:700;color:var(--green);margin-bottom:.4rem;}
+  .lp-text{font-size:13px;color:var(--ink2);line-height:1.7;}
+  .lp-topics{display:flex;flex-wrap:wrap;gap:5px;margin-top:.75rem;}
+  .lp-topic{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--greenl);color:var(--green);}
+
+  /* SECTION LABEL */
+  .slabel{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:.4rem;}
+  .stitle{font-size:clamp(18px,3vw,24px);font-weight:700;letter-spacing:-.03em;margin-bottom:.4rem;}
+  .ssub{font-size:13px;color:var(--ink2);margin-bottom:1.5rem;line-height:1.65;}
+
+  /* APPS GRID */
+  .apps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.25rem;margin-bottom:3rem;}
+  .app-card{background:var(--paper);border:1px solid var(--border);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;
+    transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .app-card:hover{transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,.12);}
+  .app-card-header{padding:1.75rem 1.75rem 1.25rem;}
+  .app-card-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:1rem;}
+  .app-card-type{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.4rem;}
+  .app-card-title{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-bottom:.5rem;line-height:1.25;}
+  .app-card-desc{font-size:13px;color:var(--ink2);line-height:1.65;}
+  .app-card-modules{margin-top:1rem;display:flex;flex-direction:column;gap:4px;}
+  .module-row{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);}
+  .module-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+  .app-card-footer{padding:1rem 1.75rem 1.5rem;margin-top:auto;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);}
+  .app-card-tags{display:flex;gap:5px;flex-wrap:wrap;}
+  .tag{font-size:10px;font-weight:600;padding:3px 8px;border-radius:99px;}
+  .app-card-arrow{font-size:18px;transition:transform .15s;flex-shrink:0;}
+  .app-card:hover .app-card-arrow{transform:translateX(4px);}
+
+  .v-green{border-top:3px solid var(--green);}
+  .v-green .app-card-icon{background:var(--greenl);}
+  .v-green .app-card-type{color:var(--green);}
+  .v-green .app-card-title{color:#022C22;}
+  .v-green .app-card-arrow{color:var(--green);}
+  .v-green .tag{background:var(--greenl);color:var(--green);}
+  .v-green .module-dot{background:var(--green);}
+
+  .v-teal{border-top:3px solid var(--teal);}
+  .v-teal .app-card-icon{background:var(--teall);}
+  .v-teal .app-card-type{color:var(--teal);}
+  .v-teal .app-card-title{color:#083344;}
+  .v-teal .app-card-arrow{color:var(--teal);}
+  .v-teal .tag{background:var(--teall);color:var(--teal);}
+  .v-teal .module-dot{background:var(--teal);}
+
+  /* STEP HINT */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:3rem;}
+  .step{background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.25rem;display:flex;align-items:flex-start;gap:.85rem;}
+  .step-num{width:28px;height:28px;border-radius:8px;background:var(--greenl);color:var(--green);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .step-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:.2rem;}
+  .step-sub{font-size:12px;color:var(--ink2);line-height:1.55;}
+
+  footer{text-align:center;padding:2rem 1rem 3rem;font-size:12px;color:var(--ink3);border-top:1px solid var(--border);}
+
+  @media(max-width:600px){
+    .hero{padding:3rem 1rem 4rem;}
+    .main{padding:0 1rem 3rem;}
+    .apps-grid{grid-template-columns:1fr;}
+    .lernplan{flex-direction:column;}
+    .steps{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">BPE 12.2 · Abitur­vorbereitung BWL</div>
+  <h1 class="hero-title">Bewertung<br><span>nach HGB</span></h1>
+  <p class="hero-sub">Zugangs- und Folgebewertung ausgewählter Bilanzpositionen — Theorie, interaktive Rechner, Lernkarten und Quiz.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-val">5</div><div class="hero-stat-lbl">Themenbereiche</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">71</div><div class="hero-stat-lbl">Lernkarten</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">29</div><div class="hero-stat-lbl">Quiz-Fragen</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">5</div><div class="hero-stat-lbl">Rechner</div></div>
+  </div>
+</div>
+
+<div class="wave">
+  <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0 60V30C240 0 480 60 720 30C960 0 1200 60 1440 30V60H0Z" fill="#F8FAFC"/>
+  </svg>
+</div>
+
+<div class="main">
+
+  <!-- LERNPLAN -->
+  <div class="lernplan">
+    <div class="lp-icon">📋</div>
+    <div>
+      <div class="lp-title">Bildungsplan BPE 12.2 — Inhalte</div>
+      <div class="lp-text">Die Schülerinnen und Schüler erklären das Stichtagsprinzip sowie die aus dem Prinzip der kaufmännischen Vorsicht abgeleiteten Bewertungsprinzipien. Sie wenden handelsrechtliche Vorschriften der Zugangs- und Folgebewertung auf ausgewählte Bilanzpositionen an und ermitteln Anschaffungs- und Herstellungskosten, planmäßige und außerplanmäßige Abschreibungen sowie Zuschreibungen. Sie begründen den Grundsatz der Bewertungsstetigkeit und beurteilen Bewertungsspielräume.</div>
+      <div class="lp-topics">
+        <span class="lp-topic">Realisations- &amp; Imparitätsprinzip</span>
+        <span class="lp-topic">NWP: gemildert &amp; streng</span>
+        <span class="lp-topic">Höchstwertprinzip</span>
+        <span class="lp-topic">Bewegliches Sachanlagevermögen</span>
+        <span class="lp-topic">Finanzanlagevermögen</span>
+        <span class="lp-topic">Unfertige &amp; fertige Erzeugnisse</span>
+        <span class="lp-topic">Fremdwährungsverbindlichkeiten ≤ 1 Jahr</span>
+        <span class="lp-topic">Fremdwährungsverbindlichkeiten &gt; 1 Jahr</span>
+        <span class="lp-topic">Auswirkung auf Jahresüberschuss</span>
+        <span class="lp-topic">Bildung stiller Rücklagen</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPS -->
+  <div class="slabel">Lern-Apps</div>
+  <h2 class="stitle">Wähle deinen Lernmodus</h2>
+  <p class="ssub">Beide Apps ergänzen sich: zuerst Theorie verstehen, dann mit Lernkarten festigen.</p>
+
+  <div class="apps-grid">
+
+    <a href="bewertung_hgb.html" class="app-card v-green">
+      <div class="app-card-header">
+        <div class="app-card-icon">⚖️</div>
+        <div class="app-card-type">Theorie · Rechner · Entscheidungsbäume · Quiz</div>
+        <div class="app-card-title">Bewertung nach HGB</div>
+        <p class="app-card-desc">Vollständige Theorie-App mit allen Bewertungsbereichen, interaktiven Rechnern und Fallbeispielen der Eyelook AG.</p>
+        <div class="app-card-modules">
+          <div class="module-row"><div class="module-dot"></div>Bewertungsprinzipien + Fallbeispiele Eyelook AG</div>
+          <div class="module-row"><div class="module-dot"></div>Bewegliches AV — AHK-Rechner + AfA-Verlauf</div>
+          <div class="module-row"><div class="module-dot"></div>Finanzanlagen — gemildertes NWP + Entscheidungsbaum</div>
+          <div class="module-row"><div class="module-dot"></div>Fertige Erzeugnisse — HK-Rechner mit Ober-/Untergrenze</div>
+          <div class="module-row"><div class="module-dot"></div>Fremdwährung — Rechner für RL ≤ und &gt; 1 Jahr</div>
+          <div class="module-row"><div class="module-dot"></div>Bewertungswahlrechte &amp; stille Rücklagen + JÜ-Rechner</div>
+          <div class="module-row"><div class="module-dot"></div>Quiz mit 29 Fragen, gefiltert nach Thema &amp; Schwierigkeit</div>
+        </div>
+      </div>
+      <div class="app-card-footer">
+        <div class="app-card-tags">
+          <span class="tag">Theorie</span>
+          <span class="tag">5 Rechner</span>
+          <span class="tag">Fallbeispiele</span>
+          <span class="tag">Quiz</span>
+        </div>
+        <div class="app-card-arrow">→</div>
+      </div>
+    </a>
+
+    <a href="lernkarten_bewertung.html" class="app-card v-teal">
+      <div class="app-card-header">
+        <div class="app-card-icon">🃏</div>
+        <div class="app-card-type">Lernkarten · Flip-Modus · Wiederholung</div>
+        <div class="app-card-title">Lernkarten Bewertung HGB</div>
+        <p class="app-card-desc">71 Lernkarten zum Wiederholen und Festigen — aufgeteilt nach Einheiten oder gemischt für die Generalprobe.</p>
+        <div class="app-card-modules">
+          <div class="module-row"><div class="module-dot"></div>Einheit 1: Bewertungsprinzipien (15 Karten)</div>
+          <div class="module-row"><div class="module-dot"></div>Einheit 2: Bewegliches Anlagevermögen (16 Karten)</div>
+          <div class="module-row"><div class="module-dot"></div>Einheit 3: Finanzanlagen (13 Karten)</div>
+          <div class="module-row"><div class="module-dot"></div>Einheit 4: Fertige &amp; unfertige Erzeugnisse (13 Karten)</div>
+          <div class="module-row"><div class="module-dot"></div>Einheit 5: Fremdwährungsverbindlichkeiten (14 Karten)</div>
+          <div class="module-row"><div class="module-dot"></div>Alle 71 Karten gemischt</div>
+        </div>
+      </div>
+      <div class="app-card-footer">
+        <div class="app-card-tags">
+          <span class="tag">71 Karten</span>
+          <span class="tag">6 Einheiten</span>
+          <span class="tag">Flip-Animation</span>
+          <span class="tag">Offline</span>
+        </div>
+        <div class="app-card-arrow">→</div>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- LERNREIHENFOLGE -->
+  <div class="slabel">Empfehlung</div>
+  <h2 class="stitle">So lernst du am effektivsten</h2>
+  <p class="ssub">Bewährter Lernpfad für die Abiturprüfung.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div><div class="step-title">Theorie erarbeiten</div><div class="step-sub">Öffne die Theorie-App und arbeite jeden Bereich mit den Fallbeispielen durch.</div></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div><div class="step-title">Rechner nutzen</div><div class="step-sub">Gib die Eyelook-Zahlen selbst ein und prüfe ob deine Rechnung stimmt.</div></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div><div class="step-title">Quiz machen</div><div class="step-sub">Teste dich mit dem Quiz — erst nach Thema filtern, dann alle Schwierigkeiten.</div></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div><div class="step-title">Lernkarten wiederholen</div><div class="step-sub">Wiederhole mit den Lernkarten — nicht gewusste Karten kommen automatisch wieder.</div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  BPE 12.2 · Bewertung nach HGB · Abitur­vorbereitung BWL<br>
+  <span style="margin-top:4px;display:block;">Alle Apps offline nutzbar · Kein Login erforderlich</span>
+</footer>
+
+</body>
+</html>
